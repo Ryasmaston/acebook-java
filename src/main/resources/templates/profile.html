@@ -38,7 +38,36 @@
             <h1 class="text-2xl font-bold break-words" th:text="${isOwnProfile} ? 'My profile' : ${user.username} + '\'s profile'">Profile</h1>
             <p class="text-sm text-slate-600">Name: <span id="profile-username" class="font-semibold" th:text="${user.username}"></span></p>
             <p th:if="${user.bio}" th:text="${user.bio}" id="profile-bio" class="mt-2 whitespace-pre-line"></p>
+            <dialog th:if="${isOwnProfile}" id="edit-profile-dialog" class="dialog"
+                    aria-labelledby="edit-profile-title"
+                    onpointerdown="this.dataset.backdropPress = event.target === this"
+                    onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+                    onclose="this.querySelector('form').reset()">
+                <div class="sm:max-w-sm">
+                    <header>
+                        <h2 id="edit-profile-title">Edit profile</h2>
+                    </header>
+                    <section>
+                        <form id="edit-profile-form" th:action="@{/profile/edit}" method="post" class="grid gap-3">
+                            <label class="label" for="edit-bio">Bio</label>
+                            <textarea class="textarea" id="edit-bio" name="bio" maxlength="200" rows="3"
+                                      th:text="${user.bio}"></textarea>
+
+                            <label class="label" for="edit-picture-url">Picture URL</label>
+                            <input class="input" type="url" id="edit-picture-url" name="profilePictureUrl"
+                                   th:value="${user.profilePictureUrl}" placeholder="https://..." />
+                        </form>
+                    </section>
+                    <footer>
+                        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+                        <button type="submit" class="btn" id="save-profile-button" form="edit-profile-form">Save changes</button>
+                    </footer>
+                </div>
+            </dialog>
         </div>
+        <button th:if="${isOwnProfile}" type="button" id="edit-profile-button"
+                onclick="document.getElementById('edit-profile-dialog').showModal()"
+                class="ml-auto self-start cursor-pointer rounded-md border border-slate-300 bg-white px-2 py-1 text-xs hover:bg-slate-50">Edit profile</button>
     </div>
 
     <h2 class="mb-4 text-xl font-bold" th:text="${isOwnProfile} ? 'My posts' : 'Posts'">Posts</h2>

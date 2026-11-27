@@ -29,6 +29,9 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @WebMvcTest(PageController.class)
@@ -133,9 +136,25 @@ public class PageControllerTest {
                 .andExpect(content().string(not(containsString("account-settings-button"))));
     }
 
+    @Test
+    public void testEditProfileSavesBioAndPicture() throws Exception {
+        User me = savedUser(1L, "me@email.com");
+        loginAs("me@email.com");
+        when(userRepository.findUserByEmail("me@email.com")).thenReturn(Optional.of(me));
+
+        mockMvc.perform(post("/profile/edit")
+                        .param("bio", "New bio")
+                        .param("profilePictureUrl", "https://example.com/new.jpg"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/profile"));
+
+        verify(userRepository).save(me);
+        assertEquals("New bio", me.getBio());
+        assertEquals("https://example.com/new.jpg", me.getProfilePictureUrl());
+    }
 
 
-        private User savedUser(Long id, String email) {
+    private User savedUser(Long id, String email) {
         User u = new User(email);
         u.setId(id);
         return u;
@@ -155,4 +174,6 @@ public class PageControllerTest {
         SecurityContextHolder.getContext().setAuthentication(
                 new OAuth2AuthenticationToken(principal, authorities, "okta"));
     }
+
+
 }
