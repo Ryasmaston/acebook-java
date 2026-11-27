@@ -1,5 +1,6 @@
 package com.makersacademy.acebook.controller;
 
+import com.makersacademy.acebook.repository.CommentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -48,6 +49,9 @@ public class PageControllerTest {
 
     @MockitoBean
     private PostRepository postRepository;
+
+    @MockitoBean
+    private CommentRepository commentRepository;
 
     @AfterEach
     public void clearSecurityContext() {
