@@ -8,9 +8,15 @@ import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -22,6 +28,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,7 +87,7 @@ public class PostControllerTest {
         User user = new User();
         user.setUsername("test@email.com");
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         mockMvc.perform(post("/posts").param("content", "Test post content"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
@@ -112,7 +119,7 @@ public class PostControllerTest {
         post.setUser(user);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
 
         mockMvc.perform(post("/posts/10/delete"))
@@ -144,7 +151,7 @@ public class PostControllerTest {
         post.setUser(user);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(11L)).thenReturn(Optional.of(post));
 
         mockMvc.perform(post("/posts").param("content", "Test post content"))
