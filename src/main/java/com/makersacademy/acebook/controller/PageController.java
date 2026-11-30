@@ -57,4 +57,8 @@ public class PageController {
 		model.addAttribute("isOwnProfile", isOwnProfile);
 		return "profile";
 	}
+	@GetMapping("/friends-page")
+	public String friendsPage() {
+		return "friends";
+	}
 }

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title>Friends</title>
+    <style>
+        body { font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+        li { margin-bottom: .5rem; }
+        button { margin-left: .5rem; }
+        #error { color: #b00020; }
+    </style>
+</head>
+<body>
+<a href="/posts">Back to posts</a>
+<p id="error"></p>
+
+<h2>Add a friend</h2>
+<form id="add-form">
+    <input id="username" placeholder="Username" aria-label="Username" required>
+    <button type="submit">Send request</button>
+</form>
+<p id="message" role="status"></p>
+
+<h2>Friends</h2>
+<ul id="friends"></ul>
+
+<h2>Incoming requests</h2>
+<ul id="incoming"></ul>
+
+<h2>Outgoing requests</h2>
+<ul id="outgoing"></ul>
+
+<script>
+    const error = document.getElementById('error');
+
+    async function api(url, method = 'GET') {
+        const headers = {};
+        const token = document.querySelector('meta[name="_csrf"]');
+        const header = document.querySelector('meta[name="_csrf_header"]');
+        if (method !== 'GET' && token?.content && header?.content) headers[header.content] = token.content;
+
+        const response = await fetch(url, { method, headers });
+        if (!response.ok) {
+            const e = new Error(`${method} ${url} failed (${response.status})`);
+            e.status = response.status;
+            throw e;
+        }
+        return response.status === 204 ? null : response.json();
+    }
+
+    function button(label, url, method) {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.onclick = async () => {
+            b.disabled = true;
+            error.textContent = '';
+            try {
+                await api(url, method);
+            } catch (e) {
+                error.textContent = e.message;
+            }
+            await load();
+        };
+        return b;
+    }
+
+    function render(id, items, name, buttons = () => []) {
+        const rows = items.map(item => {
+            const li = document.createElement('li');
+            li.append(name(item), ...buttons(item));
+            return li;
+        });
+        if (rows.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = 'None';
+            rows.push(li);
+        }
+        document.getElementById(id).replaceChildren(...rows);
+    }
+
+    async function load() {
+        try {
+            const [friends, incoming, outgoing] = await Promise.all([
+                api('/friends'),
+                api('/friends/requests/incoming'),
+                api('/friends/requests/outgoing')
+            ]);
+
+            render('friends', friends, f => f.username);
+            render('incoming', incoming, r => r.from.username, r => [
+                button('Accept', `/friends/requests/${r.requestId}/accept`, 'POST'),
+                button('Decline', `/friends/requests/${r.requestId}`, 'DELETE')
+            ]);
+            render('outgoing', outgoing, r => r.to.username, r => [
+                button('Cancel', `/friends/requests/${r.requestId}`, 'DELETE')
+            ]);
+        } catch (e) {
+            error.textContent = e.message;
+        }
+    }
+
+    const sendErrors = {
+        400: 'You cannot add yourself',
+        404: 'No user with that username',
+        409: 'You are already friends, or a request is already pending'
+    };
+
+    document.getElementById('add-form').onsubmit = async event => {
+        event.preventDefault();
+        const input = document.getElementById('username');
+        const message = document.getElementById('message');
+        const username = input.value.trim();
+        error.textContent = '';
+        message.textContent = '';
+        if (!username) return;
+
+        try {
+            await api(`/friends/requests?${new URLSearchParams({ username })}`, 'POST');
+            message.textContent = `Request sent to ${username}`;
+            input.value = '';
+            await load();
+        } catch (e) {
+            error.textContent = sendErrors[e.status] || e.message;
+        }
+    };
+
+    load();
+</script>
+</body>
+</html>
