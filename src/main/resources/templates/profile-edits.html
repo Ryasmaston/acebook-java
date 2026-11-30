@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<dialog th:fragment="editProfileDialog(user)"
+        th:if="${isOwnProfile}" id="edit-profile-dialog" class="dialog"
+        aria-labelledby="edit-profile-title"
+        onpointerdown="this.dataset.backdropPress = event.target === this"
+        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+        onclose="this.querySelector('form').reset()">
+    <div class="sm:max-w-sm">
+        <header>
+            <h2 id="edit-profile-title">Edit profile</h2>
+        </header>
+        <section>
+            <form id="edit-profile-form" th:action="@{/profile/edit}" method="post" class="grid gap-3">
+                <label class="label" for="edit-bio">Bio</label>
+                <textarea class="textarea" id="edit-bio" name="bio" maxlength="200" rows="3"
+                          th:text="${user.bio}"></textarea>
+
+                <label class="label" for="edit-picture-url">Picture URL</label>
+                <input class="input" type="url" id="edit-picture-url" name="profilePictureUrl"
+                       th:value="${user.profilePictureUrl}" placeholder="https://..." />
+            </form>
+        </section>
+        <footer>
+            <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+            <button type="submit" class="btn" id="save-profile-button" form="edit-profile-form">Save changes</button>
+        </footer>
+    </div>
+</dialog>
+
+<dialog th:fragment="editPostDialog(post)"
+        th:id="'edit-post-dialog-' + ${post.id}" class="dialog"
+        onpointerdown="this.dataset.backdropPress = event.target === this"
+        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+        onclose="this.querySelector('form').reset()">
+    <div class="sm:max-w-sm">
+        <header>
+            <h2>Edit post</h2>
+        </header>
+        <section>
+            <form th:id="'edit-post-form-' + ${post.id}"
+                  th:action="@{/profile/posts/{id}/edit(id=${post.id})}"
+                  method="post" class="grid gap-3">
+                <label class="label" th:for="'edit-post-title-' + ${post.id}">Title</label>
+                <input class="input" type="text" name="title"
+                       th:id="'edit-post-title-' + ${post.id}" th:value="${post.title}" />
+
+                <label class="label" th:for="'edit-post-content-' + ${post.id}">Content</label>
+                <textarea class="textarea" name="content" rows="3"
+                          th:id="'edit-post-content-' + ${post.id}" th:text="${post.content}"></textarea>
+            </form>
+        </section>
+        <footer>
+            <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+            <button type="submit" class="btn" th:id="'save-post-' + ${post.id}"
+                    th:attr="form='edit-post-form-' + ${post.id}">Save changes</button>
+        </footer>
+    </div>
+</dialog>
+
+<dialog th:fragment="editCommentDialog(comment)"
+        th:id="'edit-comment-dialog-' + ${comment.id}" class="dialog"
+        onpointerdown="this.dataset.backdropPress = event.target === this"
+        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+        onclose="this.querySelector('form').reset()">
+    <div class="sm:max-w-sm">
+        <header>
+            <h2>Edit comment</h2>
+        </header>
+        <section>
+            <form th:id="'edit-comment-form-' + ${comment.id}"
+                  th:action="@{/profile/comments/{id}/edit(id=${comment.id})}"
+                  method="post" class="grid gap-3">
+                <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
+                <input class="input" type="text" name="content"
+                       th:id="'edit-comment-content-' + ${comment.id}"
+                       th:value="${comment.content}" />
+            </form>
+        </section>
+        <footer>
+            <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+            <button type="submit" class="btn" th:id="'save-comment-' + ${comment.id}"
+                    th:attr="form='edit-comment-form-' + ${comment.id}">Save changes</button>
+        </footer>
+    </div>
+</dialog>
+
+</body>
+</html>
