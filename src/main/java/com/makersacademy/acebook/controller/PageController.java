@@ -65,6 +65,10 @@ public class PageController {
 		model.addAttribute("comments", commentRepository.findAll());
 		return "profile";
 	}
+	@GetMapping("/friends-page")
+	public String friendsPage() {
+		return "friends";
+	}
 
 	@PostMapping("/profile/edit")
 	public RedirectView editProfile(@AuthenticationPrincipal OidcUser principal,

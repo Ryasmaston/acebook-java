@@ -79,7 +79,7 @@ public class PostsController {
                 .getPrincipal();
         String userEmail = (String) principal.getAttributes().get("email");
             User loggedInUser = userRepository
-                    .findUserByUsername(userEmail)
+                    .findUserByEmail(userEmail)
                     .orElseThrow(() -> new IllegalStateException(
                             "Operation failed - try again later"
                     ));
@@ -107,7 +107,7 @@ public class PostsController {
         String userEmail = (String) principal.getAttributes().get("email");
 
         User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+                .findUserByEmail(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
@@ -133,7 +133,7 @@ public class PostsController {
         String userEmail = (String) principal.getAttributes().get("email");
 
         User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+                .findUserByEmail(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
