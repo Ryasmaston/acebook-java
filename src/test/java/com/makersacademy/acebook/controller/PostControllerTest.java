@@ -6,6 +6,7 @@ import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -43,6 +44,8 @@ public class PostControllerTest {
     private UserRepository userRepository;
     @MockitoBean
     private CommentRepository commentsRepository;
+    @MockitoBean
+    private PostLikeRepository postLikeRepository;
 
     @AfterEach
     public void clearSecurityContext() {
@@ -60,6 +63,7 @@ public class PostControllerTest {
     public void testPostsAddsAllPostsToModel() throws Exception {
         Post post = new Post();
         post.setContent("New post content");
+        loginAs("test@email.com");
         when(postRepository.findAllByOrderByIdDesc()).thenReturn(List.of(post));
         mockMvc.perform(get("/posts"))
                 .andExpect(model().attribute("posts", List.of(post)));

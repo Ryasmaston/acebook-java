@@ -1,0 +1,31 @@
+package com.makersacademy.acebook.model.like;
+
+import com.makersacademy.acebook.model.Post;
+import com.makersacademy.acebook.model.User;
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Data
+@Entity
+@Table(name = "POST_LIKES")
+public class PostLike {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "post_id", nullable = false)
+    private Post post;
+
+    public PostLike() {}
+
+    public PostLike(User user, Post post) {
+        this.user = user;
+        this.post = post;
+    }
+}
