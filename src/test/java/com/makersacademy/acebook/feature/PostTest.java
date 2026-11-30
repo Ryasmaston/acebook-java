@@ -164,8 +164,8 @@ public class PostTest {
 
         long countBefore = postRepository.count();
 
-        driver.findElement(By.xpath(
-                "//li[contains(., 'This is a new test post')]/following-sibling::div//form//button")).click();
+        long newPostId = testPost.getId() + 1;
+        driver.findElement(By.id("delete-post-" + newPostId)).click();
 
         wait.until(ExpectedConditions.invisibilityOfElementLocated(newPost));
 
