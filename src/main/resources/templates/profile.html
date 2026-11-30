@@ -115,7 +115,7 @@
                     Submit
                 </button>
             </form>
-            <div id="post-buttons"
+            <div th:id="'post-buttons-' + ${post.id}"
                  th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
                  style="display: inline-flex"
                  class="mt-4 gap-2">
