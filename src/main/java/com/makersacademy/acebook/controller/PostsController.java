@@ -51,8 +51,9 @@ public class PostsController {
     @GetMapping("/posts")
     public String index(Model model) {
         Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
-        Iterable<Comment> comments = commentRepository.findAll();
+//         Iterable<Comment> comments = commentRepository.findAll();
         Iterable<PostLike> postLikes = postLikeRepository.findAll();
+        Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
         model.addAttribute("postLikes", postLikes);
         model.addAttribute("comments", comments);
         model.addAttribute("comment", new Comment());
