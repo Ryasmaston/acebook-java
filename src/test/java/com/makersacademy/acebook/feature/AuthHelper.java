@@ -1,8 +1,6 @@
 package com.makersacademy.acebook.feature;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.test.context.ActiveProfiles;
@@ -31,16 +29,19 @@ public class AuthHelper {
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.linkText("Sign up")
         )).click();
-        var emailField = wait.until(ExpectedConditions.elementToBeClickable(
-                By.name("email")
-        ));
-        emailField.clear();
-        emailField.sendKeys(email);
-        var passwordField = wait.until(ExpectedConditions.elementToBeClickable(
-                By.name("password")
-        ));
-        passwordField.clear();
-        passwordField.sendKeys(password);
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("Signup fields never held the expected values")
+                .until(d -> {
+                    WebElement emailField = d.findElement(By.name("email"));
+                    WebElement passwordField = d.findElement(By.name("password"));
+                    emailField.clear();
+                    emailField.sendKeys(email);
+                    passwordField.clear();
+                    passwordField.sendKeys(password);
+                    return email.equals(emailField.getDomProperty("value"))
+                            && password.equals(passwordField.getDomProperty("value"));
+                });
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.name("action")
         )).click();
