@@ -20,7 +20,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query(value = """
             SELECT id, username, enabled FROM users
-            WHERE similarity(username, :query) > 0.3 AND enabled IS TRUE
+            WHERE similarity(username, :query) > 0.2 AND enabled IS TRUE
             ORDER BY similarity(username, :query) DESC
             """, nativeQuery = true)
     List<UserSearchProjection> fuzzySearch(@Param("query") final String query);
