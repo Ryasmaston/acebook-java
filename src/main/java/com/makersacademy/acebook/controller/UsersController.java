@@ -21,13 +21,13 @@ import java.util.List;
 @RestController
 public class UsersController {
 
-    public record UserResponse(Long id, String username, boolean enabled, String email) {
+    public record UserResponse(Long id, String username, boolean enabled, String email, String bio) {
         static UserResponse from(User u) {
-            return new UserResponse(u.getId(), u.getUsername(), u.isEnabled(), u.getEmail());
+            return new UserResponse(u.getId(), u.getUsername(), u.isEnabled(), u.getEmail(), u.getBio());
         }
     }
 
-    public record UpdateUserRequest(String email, String password, String username) {}
+    public record UpdateUserRequest(String email, String password, String username, String bio) {}
 
     @Autowired
     UserRepository userRepository;
@@ -66,7 +66,7 @@ public class UsersController {
     public UserResponse updateMe(@AuthenticationPrincipal OidcUser principal,
                                  @RequestBody UpdateUserRequest req,
                                  HttpServletRequest request) {
-        if (req.email() == null && req.password() == null && req.username == null) {
+        if (req.email() == null && req.password() == null && req.username == null && req.bio == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nothing to update");
         }
         if (!principal.getSubject().startsWith("auth0|")) {
@@ -85,6 +85,10 @@ public class UsersController {
         }
         if (req.password() != null) {
             auth0Client.updatePassword(principal.getSubject(), req.password());
+        }
+        if(req.bio() != null) {
+            user.setBio(req.bio());
+            userRepository.saveAndFlush(user);
         }
         if (req.username() != null) {
             auth0Client.updateUsername(principal.getSubject(), req.username());
