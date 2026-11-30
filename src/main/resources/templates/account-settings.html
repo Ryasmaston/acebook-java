@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-vega.cdn.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Account settings</title>
+    <link rel="stylesheet" href="/main.css"/>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
+<main class="mx-auto max-w-4xl">
+
+    <nav class="mb-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="/posts" id="nav-home" class="text-xl font-bold">Acebook</a>
+            <a href="/profile" id="back-to-profile" class="text-sm text-blue-600 hover:underline">Back to profile</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="text-sm text-slate-600">
+                Signed in as <span class="font-semibold" th:text="${user.username}"></span>
+            </div>
+            <a href="/friends-page" id="nav-friends"
+               class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+                Friends
+            </a>
+            <form th:action="@{/logout}" method="post" id="logout-form">
+                <button type="submit" id="signout-button"
+                        class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+                    Sign out
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <h1 class="mb-2 text-2xl font-bold">Account settings</h1>
+    <p id="error" class="mb-4 text-sm text-red-600"></p>
+
+    <div class="grid gap-6 md:grid-cols-2">
+
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="mb-4 text-lg font-semibold">Profile</h2>
+            <div class="mb-4 flex items-center gap-4">
+                <img th:src="${user.profilePictureUrl} ?: 'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png'"
+                     alt="Profile picture" id="current-picture" class="h-16 w-16 shrink-0 rounded-full object-cover">
+                <p class="text-sm text-slate-600">
+                    Current bio: <span id="current-bio" th:text="${user.bio} ?: 'No bio yet'"></span>
+                </p>
+            </div>
+
+            <form id="profile-form" class="grid gap-2">
+                <label for="new-bio" class="text-sm font-medium">Bio</label>
+                <textarea id="new-bio" name="bio" rows="3" class="textarea" th:text="${user.bio}"></textarea>
+                <label for="new-picture" class="text-sm font-medium">Profile picture URL</label>
+                <input id="new-picture" name="profilePictureUrl" class="input" th:value="${user.profilePictureUrl}">
+                <button type="submit" id="save-profile" class="btn w-fit">Save profile</button>
+            </form>
+            <p id="profile-message" role="status" class="mt-2 text-sm text-green-700"></p>
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="mb-4 text-lg font-semibold">Account</h2>
+
+            <h3 class="text-sm font-semibold">Username</h3>
+            <p class="mb-2 text-xs text-slate-600">
+                Current: <span id="current-username" class="text-slate-800" th:text="${user.username}"></span>
+            </p>
+            <form id="username-form" class="flex gap-2">
+                <input id="new-username" class="input min-w-0 flex-1" placeholder="New username" aria-label="New username" required>
+                <button type="submit" id="save-username" class="btn">Change</button>
+            </form>
+            <p id="username-message" role="status" class="mt-1 text-xs text-green-700"></p>
+
+            <hr class="my-4 border-slate-200">
+
+            <h3 class="text-sm font-semibold">Email</h3>
+            <p class="mb-2 text-xs text-slate-600">
+                Current: <span id="current-email" class="text-slate-800" th:text="${user.email}"></span>
+                · changing it logs you out
+            </p>
+            <form id="email-form" class="flex gap-2">
+                <input id="new-email" type="email" class="input min-w-0 flex-1" placeholder="New email" aria-label="New email" required>
+                <button type="submit" id="save-email" class="btn">Change</button>
+            </form>
+            <p id="email-message" role="status" class="mt-1 text-xs text-green-700"></p>
+
+            <hr class="my-4 border-slate-200">
+
+            <h3 class="text-sm font-semibold">Password</h3>
+            <p class="mb-2 text-xs text-slate-600">
+                Current: <span id="current-password" class="tracking-widest text-slate-800">••••••••</span>
+            </p>
+            <form id="password-form" class="flex gap-2">
+                <input id="new-password" type="password" class="input min-w-0 flex-1" placeholder="New password" aria-label="New password" required>
+                <button type="submit" id="save-password" class="btn">Change</button>
+            </form>
+            <p id="password-message" role="status" class="mt-1 text-xs text-green-700"></p>
+        </section>
+
+    </div>
+
+    <section class="mt-6 flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-white px-5 py-3 shadow-sm">
+        <p class="text-sm text-slate-600">
+            <span class="font-semibold text-red-700">Delete account</span>
+            · permanently removes your account and posts
+        </p>
+        <button type="button" id="delete-account" class="btn-destructive shrink-0">Delete</button>
+    </section>
+
+</main>
+
+<script>
+    const error = document.getElementById('error');
+    const placeholderPicture = 'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png';
+
+    async function api(url, method = 'GET', body = null) {
+        const headers = {};
+        const token = document.querySelector('meta[name="_csrf"]');
+        const header = document.querySelector('meta[name="_csrf_header"]');
+        if (method !== 'GET' && token?.content && header?.content) headers[header.content] = token.content;
+        if (body) headers['Content-Type'] = 'application/json';
+
+        const response = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+        if (!response.ok) {
+            const e = new Error(`${method} ${url} failed (${response.status})`);
+            e.status = response.status;
+            throw e;
+        }
+        return response.status === 204 ? null : response.json();
+    }
+
+    const updateErrors = {
+        400: 'This can\'t be changed for your account (e.g. Google login)',
+        404: 'User not found',
+        409: 'That email is already in use'
+    };
+
+    document.getElementById('profile-form').onsubmit = async event => {
+        event.preventDefault();
+        const bio = document.getElementById('new-bio').value.trim();
+        const pictureUrl = document.getElementById('new-picture').value.trim();
+        const message = document.getElementById('profile-message');
+        error.textContent = '';
+        message.textContent = '';
+
+        const response = await fetch('/profile/edit', {
+            method: 'POST',
+            body: new URLSearchParams({ bio: bio, profilePictureUrl: pictureUrl })
+        });
+
+        if (response.ok) {
+            document.getElementById('current-bio').textContent = bio || 'No bio yet';
+            document.getElementById('current-picture').src = pictureUrl || placeholderPicture;
+            message.textContent = 'Profile saved';
+        } else {
+            error.textContent = 'Could not save your profile';
+        }
+    };
+
+    document.getElementById('username-form').onsubmit = async event => {
+        event.preventDefault();
+        const input = document.getElementById('new-username');
+        const message = document.getElementById('username-message');
+        const username = input.value.trim();
+        error.textContent = '';
+        message.textContent = '';
+        if (!username) return;
+
+        try {
+            await api('/users/me', 'PATCH', { username: username });
+            document.getElementById('current-username').textContent = username;
+            message.textContent = `Username changed to ${username}`;
+            input.value = '';
+        } catch (e) {
+            error.textContent = updateErrors[e.status] || e.message;
+        }
+    };
+
+    document.getElementById('email-form').onsubmit = async event => {
+        event.preventDefault();
+        const input = document.getElementById('new-email');
+        const message = document.getElementById('email-message');
+        const email = input.value.trim();
+        error.textContent = '';
+        message.textContent = '';
+        if (!email) return;
+
+        try {
+            await api('/users/me', 'PATCH', { email: email });
+            message.textContent = 'Email changed. Logging you out...';
+            setTimeout(() => window.location.href = '/', 1500);
+        } catch (e) {
+            error.textContent = updateErrors[e.status] || e.message;
+        }
+    };
+
+    document.getElementById('password-form').onsubmit = async event => {
+        event.preventDefault();
+        const input = document.getElementById('new-password');
+        const message = document.getElementById('password-message');
+        const password = input.value;
+        error.textContent = '';
+        message.textContent = '';
+        if (!password) return;
+
+        try {
+            await api('/users/me', 'PATCH', { password: password });
+            message.textContent = 'Password changed';
+            input.value = '';
+        } catch (e) {
+            error.textContent = updateErrors[e.status] || e.message;
+        }
+    };
+
+    document.getElementById('delete-account').onclick = async () => {
+        if (!confirm('Are you sure? This cannot be undone.')) return;
+        error.textContent = '';
+
+        try {
+            await api('/users/me', 'DELETE');
+            window.location.href = '/';
+        } catch (e) {
+            error.textContent = e.message;
+        }
+    };
+</script>
+</body>
+</html>
