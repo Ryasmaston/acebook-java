@@ -33,7 +33,7 @@
           class="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <p class="mb-3">
             <label for="new-post-content" class="mb-1 block text-sm font-medium">Content:</label>
-            <input type="text" th:field="*{content}" id="new-post-content"
+            <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" id="new-post-content"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500" />
         </p>
         <p class="flex gap-2">
@@ -156,7 +156,8 @@
                                               th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
                                               method="post" class="grid gap-3">
                                             <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
-                                            <input class="input" type="text" name="content" autofocus
+                                            <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
+                                                   class="input" type="text" name="content" autofocus
                                                    th:id="'edit-comment-content-' + ${comment.id}"
                                                    th:value="${comment.content}" />
                                         </form>
@@ -198,7 +199,7 @@
                           th:action="@{/comments/{id}(id=${post.id})}"
                           method="post"
                           class="ml-4 flex flex-wrap items-center gap-2">
-                        <input type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
+                        <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
                                class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500" />
                         <p class="flex gap-1">
                             <input th:id="'comment-submit-' + ${post.id}" type="submit" value="Submit"
