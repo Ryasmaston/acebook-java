@@ -167,7 +167,6 @@ public class ProfileControllerTest {
         assertEquals(me, captor.getValue().getUser());
     }
 
-
     @Test
     public void testEditOwnPostSavesTitleAndContent() throws Exception {
         User me = savedUser(1L, "me@email.com");
@@ -220,7 +219,6 @@ public class ProfileControllerTest {
         mockMvc.perform(post("/profile/posts/99/delete"))
                 .andExpect(status().isNotFound());
     }
-
 
     @Test
     public void testAddCommentOnOwnPostSavesItAndRedirectsToMyProfile() throws Exception {
