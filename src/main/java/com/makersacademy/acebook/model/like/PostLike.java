@@ -22,10 +22,15 @@ public class PostLike {
     @JoinColumn(name = "post_id", nullable = false)
     private Post post;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ReactionType reaction;
+
     public PostLike() {}
 
-    public PostLike(User user, Post post) {
+    public PostLike(User user, Post post, ReactionType reaction) {
         this.user = user;
         this.post = post;
+        this.reaction = reaction;
     }
 }

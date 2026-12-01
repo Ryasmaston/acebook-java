@@ -24,6 +24,9 @@ public class PostLikeTest {
     }
 
     @Test
+    public void postLikeStartsWithNoReaction() { assertThat(postLike.getReaction(), nullValue()); }
+
+    @Test
     public void postLikeCanBeLinkedToUser() {
         User user = new User("test@email.com", true);
         postLike.setUser(user);
@@ -38,11 +41,18 @@ public class PostLikeTest {
     }
 
     @Test
-    public void constructorStoresUserAndPost() {
+    public void reactionCanBeChanged() {
+        postLike.setReaction(ReactionType.LOVE);
+        assertThat(postLike.getReaction(), sameInstance(ReactionType.LOVE));
+    }
+
+    @Test
+    public void constructorStoresUserAndPostAndReaction() {
         User user = new User("test@email.com", true);
         Post post = new Post("hello", "Test title", null);
-        PostLike like = new PostLike(user, post);
+        PostLike like = new PostLike(user, post, ReactionType.LIKE);
         assertThat(like.getUser(), sameInstance(user));
         assertThat(like.getPost(), sameInstance(post));
+        assertThat(like.getReaction(), sameInstance(ReactionType.LIKE));
     }
 }

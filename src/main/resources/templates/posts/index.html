@@ -9,8 +9,24 @@
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
     <title>Acebook</title>
     <link rel="stylesheet" href="/main.css" />
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous"></script>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
+<div class="group relative mx-auto mb-6 w-full max-w-md">
+    <input type="text"
+           name="query"
+           placeholder="Search usernames..."
+           autocomplete="off"
+           th:attr="hx-get=@{/users/search}"
+           hx-trigger="input changed delay:300ms, search"
+           hx-target="#user-search-results"
+           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+
+    <!-- HTMX injects the fragment here; Tailwind hides it when unfocused -->
+    <div id="user-search-results" class="hidden group-focus-within:block"></div>
+</div>
 <main class="mx-auto max-w-2xl">
     <h1 class="mb-4 text-3xl font-bold">Posts</h1>
     <div sec:authorize="isAuthenticated()" id="greeting-div"
@@ -43,31 +59,87 @@
                 class="mb-4 text-lg break-words"></li>
             <!--            START - like button for posts -->
             <div th:id="'like-section-' + ${post.id}"
-                 th:with="likerNames=${postLikes.?[post.id == __${post.id}__].![user.username]}"
+                 th:with="postLikesForPost=${postLikes.?[post.id == __${post.id}__]},
+              likerNames=${postLikesForPost.![user.username]},
+              myIdx=${likerNames.indexOf(#authentication.principal.attributes['email'])},
+              myReaction=${myIdx >= 0 ? postLikesForPost[myIdx].reaction : null}"
                  class="mb-4 flex flex-wrap items-center gap-3">
 
-                <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post"
-                      th:attr="hx-post=@{/posts/{id}/like(id=${post.id})}, hx-target='#like-section-' + ${post.id}, hx-select='#like-section-' + ${post.id}"
-                      hx-swap="outerHTML">
-                    <button type="submit"
-                            th:id="'like-post-' + ${post.id}"
-                            th:with="liked=${likerNames.contains(#authentication.principal.attributes['email'])}"
-                            th:text="${liked} ? '👍' : '👍'"
-                            th:classappend="${liked} ? 'bg-blue-100 shadow-inner translate-y-px' : ''"
-                            th:attr="aria-pressed=${liked}"
-                            class="cursor-pointer rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50">
+                <details class="relative">
+                    <summary th:id="'react-trigger-' + ${post.id}"
+                             th:text="${myReaction != null} ? ${myReaction.emoji} : 'Like'"
+                             th:classappend="${myReaction != null} ? 'bg-blue-100 shadow-inner translate-y-px' : ''"
+                             th:attr="aria-pressed=${myReaction != null}"
+                             aria-haspopup="true"
+                             class="cursor-pointer list-none rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 select-none">
                         Like
-                    </button>
-                </form>
+                    </summary>
 
-                <span th:id="'like-count-' + ${post.id}"
-                      th:text="${likerNames.size()} + (${likerNames.size()} == 1 ? ' like' : ' likes')"
-                      class="text-sm text-slate-600">0 likes</span>
+                    <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post"
+                          th:attr="hx-post=@{/posts/{id}/like(id=${post.id})}, hx-target='#like-section-' + ${post.id}, hx-select='#like-section-' + ${post.id}"
+                          hx-swap="outerHTML"
+                          class="absolute left-0 z-10 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg">
+                        <button th:each="type : ${reactionTypes}"
+                                type="submit"
+                                name="reaction"
+                                th:value="${type.name()}"
+                                th:text="${type.emoji}"
+                                th:id="'react-' + ${type.name()} + '-' + ${post.id}"
+                                th:aria-label="${type.label}"
+                                th:title="${type.label}"
+                                th:classappend="${myReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400' : ''"
+                                class="cursor-pointer rounded-full px-2 py-1 text-xl hover:scale-125 hover:bg-slate-100">
+                        </button>
+                    </form>
+                </details>
 
-                <span th:if="${!likerNames.isEmpty()}"
-                      th:id="'like-names-' + ${post.id}"
-                      th:text="'Liked by ' + ${#strings.listJoin(likerNames, ', ')}"
-                      class="text-xs text-slate-500"></span>
+                <button th:if="${!likerNames.isEmpty()}"
+                        type="button"
+                        th:id="'like-count-' + ${post.id}"
+                        th:data-dialog="'reactors-dialog-' + ${post.id}"
+                        th:text="${likerNames.size()} + (${likerNames.size()} == 1 ? ' react' : ' reacts')"
+                        onclick="document.getElementById(this.dataset.dialog).showModal()"
+                        class="cursor-pointer text-sm text-slate-600 hover:underline">1 react</button>
+                <span th:if="${likerNames.isEmpty()}"
+                      th:id="'like-count-' + ${post.id}"
+                      class="text-sm text-slate-600">0 reacts</span>
+
+                <dialog th:id="'reactors-dialog-' + ${post.id}" class="dialog"
+                        th:aria-labelledby="'reactors-title-' + ${post.id}"
+                        onpointerdown="this.dataset.backdropPress = event.target === this"
+                        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+                    <div class="sm:max-w-sm">
+                        <header>
+                            <h2 th:id="'reactors-title-' + ${post.id}">Reactions</h2>
+                        </header>
+                        <section class="grid gap-4">
+                            <th:block th:each="type : ${reactionTypes}">
+                                <div th:with="group=${postLikesForPost.?[reaction.name() == '__${type.name()}__']}">
+                                    <div th:if="${!group.isEmpty()}">
+                                        <p class="text-xl" th:text="${type.emoji}"></p>
+                                        <ul>
+                                            <li th:each="like : ${group}"
+                                                th:text="${like.user.username}"
+                                                class="text-sm text-slate-600"></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </th:block>
+                        </section>
+                        <footer>
+                            <button type="button" class="btn" data-variant="outline"
+                                    onclick="this.closest('dialog').close()">Close</button>
+                        </footer>
+                    </div>
+                </dialog>
+
+                <th:block th:each="type : ${reactionTypes}">
+        <span th:if="${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size() > 0}"
+              th:text="${type.emoji} + ' ' + ${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size()}"
+              th:id="'reaction-count-' + ${type.name()} + '-' + ${post.id}"
+              class="text-sm text-slate-600"></span>
+                </th:block>
+
             </div>
             <!--            END - like button for posts -->
             <div id="comments" class="border-t border-slate-200 pt-4">

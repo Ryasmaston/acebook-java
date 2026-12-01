@@ -5,6 +5,7 @@ import com.makersacademy.acebook.feature.AuthHelper;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.model.like.PostLike;
+import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
@@ -70,79 +71,140 @@ public class PostLikeTest {
         driver.close();
     }
 
-    @Test
-    public void testPostStartsWithNoLikes() {
-        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+    // some helper methods
 
-        By likeCount = By.id("like-count-" + testPost.getId());
-        wait.until(ExpectedConditions.visibilityOfElementLocated(likeCount));
+    private By trigger() {
+        return By.id("react-trigger-" + testPost.getId());
+    }
 
-        assertEquals("0 likes", driver.findElement(likeCount).getText());
+    private By count() {
+        return By.id("like-count-" + testPost.getId());
+    }
+
+    private By dialog() {
+        return By.id("reactors-dialog-" + testPost.getId());
+    }
+
+    // Opens the menu, then clicks the chosen emoji (the menu is hidden until opened)
+    private void react(ReactionType type) {
+        wait.until(ExpectedConditions.elementToBeClickable(trigger())).click();
+        By option = By.id("react-" + type.name() + "-" + testPost.getId());
+        wait.until(ExpectedConditions.elementToBeClickable(option)).click();
     }
 
     @Test
-    public void testUserCanLikePost() {
+    public void testPostStartsWithNoReacts() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
-        By likeButton = By.id("like-post-" + testPost.getId());
-        By likeCount = By.id("like-count-" + testPost.getId());
-        By likeNames = By.id("like-names-" + testPost.getId());
+        wait.until(ExpectedConditions.visibilityOfElementLocated(count()));
 
-        wait.until(ExpectedConditions.elementToBeClickable(likeButton)).click();
-        wait.until(ExpectedConditions.textToBe(likeCount, "1 like"));
+        assertEquals("0 reacts", driver.findElement(count()).getText());
+        assertEquals("Like", driver.findElement(trigger()).getText());
+    }
 
-        assertTrue(driver.findElement(likeNames).getText().contains(testUserEmail));
+    @Test
+    public void testUserCanReactToPost() {
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
+
+        assertEquals(ReactionType.LIKE.getEmoji(), driver.findElement(trigger()).getText());
         assertEquals(1, postLikeRepository.count());
     }
 
     @Test
-    public void testUserCanUnlikePost() {
+    public void testUserCanRemoveReactionByClickingSameEmoji() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
-        By likeButton = By.id("like-post-" + testPost.getId());
-        By likeCount = By.id("like-count-" + testPost.getId());
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
 
-        wait.until(ExpectedConditions.elementToBeClickable(likeButton)).click();
-        wait.until(ExpectedConditions.textToBe(likeCount, "1 like"));
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "0 reacts"));
 
-        wait.until(ExpectedConditions.elementToBeClickable(likeButton)).click();
-        wait.until(ExpectedConditions.textToBe(likeCount, "0 likes"));
-
+        assertEquals("Like", driver.findElement(trigger()).getText());
         assertEquals(0, postLikeRepository.count());
     }
 
     @Test
-    public void testLikeButtonShowsPressedStateOnlyWhenLiked() {
+    public void testUserCanChangeReaction() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
-        By likeButton = By.id("like-post-" + testPost.getId());
-        By likeCount = By.id("like-count-" + testPost.getId());
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
 
-        wait.until(ExpectedConditions.elementToBeClickable(likeButton));
-        assertEquals("false", driver.findElement(likeButton).getDomAttribute("aria-pressed"));
+        react(ReactionType.LOVE);
+        wait.until(ExpectedConditions.textToBe(trigger(), ReactionType.LOVE.getEmoji()));
 
-        driver.findElement(likeButton).click();
-        wait.until(ExpectedConditions.textToBe(likeCount, "1 like"));
-        assertEquals("true", driver.findElement(likeButton).getDomAttribute("aria-pressed"));
+        assertEquals("1 react", driver.findElement(count()).getText());
+        assertEquals(1, postLikeRepository.count());
+        assertEquals(ReactionType.LOVE,
+                postLikeRepository.findByUserAndPost(testUser, testPost).get().getReaction());
     }
 
     @Test
-    public void testPostShowsLikesFromOtherUsers() {
+    public void testReactButtonShowsPressedStateOnlyWhenReacted() {
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(trigger()));
+        assertEquals("false", driver.findElement(trigger()).getDomAttribute("aria-pressed"));
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
+        assertEquals("true", driver.findElement(trigger()).getDomAttribute("aria-pressed"));
+    }
+
+    @Test
+    public void testPostShowsReactsFromOtherUsers() {
         User otherUser = new User(faker.name().username() + "@other.com");
         userRepository.save(otherUser);
-        postLikeRepository.save(new PostLike(otherUser, testPost));
+        postLikeRepository.save(new PostLike(otherUser, testPost, ReactionType.LIKE));
 
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
-        By likeButton = By.id("like-post-" + testPost.getId());
-        By likeCount = By.id("like-count-" + testPost.getId());
-        By likeNames = By.id("like-names-" + testPost.getId());
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
+        assertEquals("Like", driver.findElement(trigger()).getText());
 
-        wait.until(ExpectedConditions.textToBe(likeCount, "1 like"));
-        assertTrue(driver.findElement(likeNames).getText().contains(otherUser.getUsername()));
-        assertEquals("false", driver.findElement(likeButton).getDomAttribute("aria-pressed"));
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "2 reacts"));
+    }
 
-        driver.findElement(likeButton).click();
-        wait.until(ExpectedConditions.textToBe(likeCount, "2 likes"));
+    @Test
+    public void testReactionCountsShowPerEmoji() {
+        User otherUser = new User(faker.name().username() + "@other.com");
+        userRepository.save(otherUser);
+        postLikeRepository.save(new PostLike(otherUser, testPost, ReactionType.LOVE));
+
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "2 reacts"));
+
+        By likeSummary = By.id("reaction-count-LIKE-" + testPost.getId());
+        By loveSummary = By.id("reaction-count-LOVE-" + testPost.getId());
+        assertEquals(ReactionType.LIKE.getEmoji() + " 1", driver.findElement(likeSummary).getText());
+        assertEquals(ReactionType.LOVE.getEmoji() + " 1", driver.findElement(loveSummary).getText());
+    }
+
+    @Test
+    public void testDialogListsWhoReacted() {
+        User otherUser = new User(faker.name().username() + "@other.com");
+        userRepository.save(otherUser);
+        postLikeRepository.save(new PostLike(otherUser, testPost, ReactionType.LOVE));
+
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "2 reacts"));
+
+        driver.findElement(count()).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(dialog()));
+
+        String dialogText = driver.findElement(dialog()).getText();
+        assertTrue(dialogText.contains(testUserEmail));
+        assertTrue(dialogText.contains(otherUser.getUsername()));
+        assertTrue(dialogText.contains(ReactionType.LIKE.getEmoji()));
+        assertTrue(dialogText.contains(ReactionType.LOVE.getEmoji()));
     }
 }
