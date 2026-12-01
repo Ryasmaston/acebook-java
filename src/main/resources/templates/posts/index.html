@@ -144,67 +144,79 @@
             <!--            END - like button for posts -->
             <div id="comments" class="border-t border-slate-200 pt-4">
                 <ul class="space-y-3">
-                    <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
-                         class="ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 py-2">
-                        <li th:text="${comment.content}" class="min-w-0 text-sm break-words"></li>
-                        <div th:id="'comment-buttons-' + ${comment.id}" th:if="${comment.user.username == #authentication.principal.attributes['email']}">
-                            <button type="button" th:id="'edit-comment-' + ${comment.id}"
-                                    th:data-dialog="'edit-comment-dialog-' + ${comment.id}"
-                                    onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                    class="cursor-pointer text-xs font-medium text-blue-600 hover:underline">Edit</button>
-                            <dialog th:id="'edit-comment-dialog-' + ${comment.id}" class="dialog"
-                                    th:aria-labelledby="'edit-comment-title-' + ${comment.id}"
-                                    onpointerdown="this.dataset.backdropPress = event.target === this"
-                                    onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
-                                    onclose="this.querySelector('form').reset()">
-                                <div class="sm:max-w-sm">
-                                    <header>
-                                        <h2 th:id="'edit-comment-title-' + ${comment.id}">Edit comment</h2>
-                                    </header>
-                                    <section>
-                                        <form th:id="'edit-comment-form-' + ${comment.id}"
-                                              th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
-                                              method="post" class="grid gap-3">
-                                            <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
-                                            <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
-                                                   class="input" type="text" name="content" autofocus
-                                                   th:id="'edit-comment-content-' + ${comment.id}"
-                                                   th:value="${comment.content}" />
-                                        </form>
-                                    </section>
-                                    <footer>
-                                        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
-                                        <button type="submit" class="btn" th:id="'save-comment-' + ${comment.id}"
-                                                th:attr="form='edit-comment-form-' + ${comment.id}">Save changes</button>
-                                    </footer>
-                                    <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
-                                </div>
-                            </dialog>
-                            <button type="button" th:id="'delete-comment-' + ${comment.id}"
-                                    th:data-dialog="'delete-comment-dialog-' + ${comment.id}"
-                                    onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                    class="cursor-pointer text-xs font-medium text-red-600 hover:underline">Delete</button>
-                            <dialog th:id="'delete-comment-dialog-' + ${comment.id}" class="alert-dialog"
-                                    th:aria-labelledby="'delete-comment-title-' + ${comment.id}"
-                                    th:aria-describedby="'delete-comment-description-' + ${comment.id}">
-                                <div>
-                                    <header>
-                                        <h2 th:id="'delete-comment-title-' + ${comment.id}">Delete this comment?</h2>
-                                        <p th:id="'delete-comment-description-' + ${comment.id}">This action cannot be undone.</p>
-                                    </header>
-                                    <footer>
-                                        <button type="button" class="btn" data-variant="outline" autofocus
-                                                onclick="this.closest('dialog').close()">Cancel</button>
-                                        <form th:action="@{/comment/{id}/delete(id=${comment.id})}" method="post" class="contents">
-                                            <button type="submit" class="btn" data-variant="destructive"
-                                                    th:id="'confirm-delete-comment-' + ${comment.id}">Delete</button>
-                                        </form>
-                                    </footer>
-                                </div>
-                            </dialog>
+                    <button
+                            th:data-collapse-target="'comments-collapse-' + ${post.id}"
+                            class="group inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200/80 hover:text-slate-900" type="button">
+                        <span>View comments</span>
+                        <!-- Rotating chevron (rotates 180deg when collapse.js adds the [open] attribute) -->
+                        <svg viewBox="0 0 20 20" fill="currentColor"
+                             class="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180">
+                            <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <div th:data-collapse="'comments-collapse-' + ${post.id}"  class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="space-y-3 border-t border-slate-200 pt-4 pb-2">
+                            <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
+                             class="ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 py-2">
+                                <li th:text="${comment.content}" class="min-w-0 text-sm break-words"></li>
+                                <div th:id="'comment-buttons-' + ${comment.id}" th:if="${comment.user.username == #authentication.principal.attributes['email']}">
+                                    <button type="button" th:id="'edit-comment-' + ${comment.id}"
+                                            th:data-dialog="'edit-comment-dialog-' + ${comment.id}"
+                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
+                                            class="cursor-pointer text-xs font-medium text-blue-600 hover:underline">Edit</button>
+                                    <dialog th:id="'edit-comment-dialog-' + ${comment.id}" class="dialog"
+                                            th:aria-labelledby="'edit-comment-title-' + ${comment.id}"
+                                            onpointerdown="this.dataset.backdropPress = event.target === this"
+                                            onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+                                            onclose="this.querySelector('form').reset()">
+                                        <div class="sm:max-w-sm">
+                                            <header>
+                                                <h2 th:id="'edit-comment-title-' + ${comment.id}">Edit comment</h2>
+                                            </header>
+                                            <section>
+                                                <form th:id="'edit-comment-form-' + ${comment.id}"
+                                                      th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
+                                                      method="post" class="grid gap-3">
+                                                    <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
+                                                    <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
+                                                           class="input" type="text" name="content" autofocus
+                                                           th:id="'edit-comment-content-' + ${comment.id}"
+                                                           th:value="${comment.content}" />
+                                                </form>
+                                            </section>
+                                            <footer>
+                                                <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+                                                <button type="submit" class="btn" th:id="'save-comment-' + ${comment.id}"
+                                                        th:attr="form='edit-comment-form-' + ${comment.id}">Save changes</button>
+                                            </footer>
+                                            <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+                                        </div>
+                                    </dialog>
+                                    <button type="button" th:id="'delete-comment-' + ${comment.id}"
+                                            th:data-dialog="'delete-comment-dialog-' + ${comment.id}"
+                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
+                                            class="cursor-pointer text-xs font-medium text-red-600 hover:underline">Delete</button>
+                                    <dialog th:id="'delete-comment-dialog-' + ${comment.id}" class="alert-dialog"
+                                            th:aria-labelledby="'delete-comment-title-' + ${comment.id}"
+                                            th:aria-describedby="'delete-comment-description-' + ${comment.id}">
+                                        <div>
+                                            <header>
+                                                <h2 th:id="'delete-comment-title-' + ${comment.id}">Delete this comment?</h2>
+                                                <p th:id="'delete-comment-description-' + ${comment.id}">This action cannot be undone.</p>
+                                            </header>
+                                            <footer>
+                                                <button type="button" class="btn" data-variant="outline" autofocus
+                                                        onclick="this.closest('dialog').close()">Cancel</button>
+                                                <form th:action="@{/comment/{id}/delete(id=${comment.id})}" method="post" class="contents">
+                                                    <button type="submit" class="btn" data-variant="destructive"
+                                                            th:id="'confirm-delete-comment-' + ${comment.id}">Delete</button>
+                                                </form>
+                                            </footer>
+                                        </div>
+                                    </dialog>
+                            </div>
                         </div>
-                    </div>
-                    <form th:object="${comment}"
+                            <form th:object="${comment}"
                           th:id="'comment-form-' + ${post.id}"
                           th:action="@{/comments/{id}(id=${post.id})}"
                           method="post"
@@ -218,6 +230,8 @@
                                    class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" />
                         </p>
                     </form>
+                        </div>
+                    </div>
                 </ul>
             </div>
             <div id="post-buttons" th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
@@ -252,5 +266,6 @@
         </div>
     </ul>
 </main>
+<script src="https://unpkg.com/@material-tailwind/html@2.3.2/scripts/collapse.js"></script>
 </body>
 </html>
