@@ -19,9 +19,13 @@ import java.util.List;
 @RequestMapping("/friends")
 public class FriendshipController {
 
-    public record FriendResponse(Long id, String username) {
+    public record FriendResponse(Long id, String username, String profilePictureUrl) {
         static FriendResponse from(User u) {
-            return new FriendResponse(u.getId(), u.getUsername());
+            return new FriendResponse(
+                    u.getId(),
+                    u.getUsername(),
+                    u.getProfilePictureUrl()
+            );
         }
     }
 
