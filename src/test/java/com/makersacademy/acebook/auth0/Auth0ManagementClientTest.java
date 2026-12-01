@@ -95,7 +95,7 @@ public class Auth0ManagementClientTest {
 
     @Test
     void refetchesTokenWhenItHasExpired() {
-        expiresIn = 30;   // the client refreshes 60s early, so this is already expired
+        expiresIn = 30;
 
         client.deleteUser("auth0|1");
         client.deleteUser("auth0|2");

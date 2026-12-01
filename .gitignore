@@ -11,3 +11,4 @@ dependency-reduced-pom.xml
 .settings/
 **/.DS_Store
 /src/main/resources/application.yml
+CLAUDE.md
