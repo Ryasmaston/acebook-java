@@ -145,7 +145,7 @@
                         </svg>
                     </button>
                     <div th:data-collapse="'comments-collapse-' + ${post.id}" class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
-                        <div class="space-y-3 border-t border-slate-200 pt-4 pb-8">
+                        <div th:id="'comments-list-' + ${post.id}" class="space-y-3 border-t border-slate-200 pt-4 pb-8">
 
                             <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
                                  class="relative mb-7 ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 pt-2 pb-3">
@@ -253,6 +253,8 @@
                                             <section>
                                                 <form th:id="'edit-comment-form-' + ${comment.id}"
                                                       th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
+                                                      th:attr="hx-post=@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
+                                                      hx-swap="outerHTML"
                                                       method="post" class="grid gap-3">
                                                     <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
                                                     <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
@@ -284,7 +286,10 @@
                                             <footer>
                                                 <button type="button" class="btn" data-variant="outline" autofocus
                                                         onclick="this.closest('dialog').close()">Cancel</button>
-                                                <form th:action="@{/comment/{id}/delete(id=${comment.id})}" method="post" class="contents">
+                                                <form th:action="@{/comment/{id}/delete(id=${comment.id})}"
+                                                      th:attr="hx-post=@{/comment/{id}/delete(id=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
+                                                      hx-swap="outerHTML"
+                                                      method="post" class="contents">
                                                     <button type="submit" class="btn" data-variant="destructive"
                                                             th:id="'confirm-delete-comment-' + ${comment.id}">Delete</button>
                                                 </form>
@@ -297,6 +302,8 @@
                             <form th:object="${comment}"
                                   th:id="'comment-form-' + ${post.id}"
                                   th:action="@{/comments/{id}(id=${post.id})}"
+                                  th:attr="hx-post=@{/comments/{id}(id=${post.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
+                                  hx-swap="outerHTML"
                                   method="post"
                                   class="ml-4 flex flex-wrap items-center gap-2">
                                 <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
@@ -346,6 +353,15 @@
         </div>
     </ul>
 </main>
+<script>
+    document.addEventListener('htmx:afterSettle', () => {
+        document.querySelectorAll('[data-collapse]').forEach(wrapper => {
+            if (wrapper.offsetHeight === 0) return;
+            wrapper.style.height = 'auto';
+            wrapper.style.height = wrapper.scrollHeight + 'px';
+        });
+    });
+</script>
 <script src="https://unpkg.com/@material-tailwind/html@2.3.2/scripts/collapse.js"></script>
 </body>
 </html>
