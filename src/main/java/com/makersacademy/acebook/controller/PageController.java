@@ -70,6 +70,17 @@ public class PageController {
 		return "friends";
 	}
 
+
+
+	@GetMapping("/account-settings")
+	public String accountSettingsPage(@AuthenticationPrincipal OidcUser principal, Model model) {
+		User user = userRepository.findUserByEmail(principal.getEmail())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+		model.addAttribute("user", user);
+		return "account-settings";
+	}
+
+
 	@PostMapping("/profile/edit")
 	public RedirectView editProfile(@AuthenticationPrincipal OidcUser principal,
 							  @RequestParam String bio,
