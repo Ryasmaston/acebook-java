@@ -12,27 +12,25 @@
 <body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
 <main class="mx-auto max-w-2xl">
 
-    <nav class="mb-6 flex items-center justify-between gap-4">
-        <a href="/posts" id="nav-home" class="text-xl font-bold">Acebook</a>
+    <nav th:replace="~{fragments/navbar :: navbar(${isOwnProfile} ? 'profile' : '')}"></nav>
 
-        <div sec:authorize="isAuthenticated()" id="greeting-div" class="flex items-center gap-3">
-            <div id="greeting" class="text-sm text-slate-600">
-                Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span>
-            </div>
-
-            <button th:if="${isOwnProfile}" type="button" id="account-settings-button" disabled title="Coming soon"
-                    class="cursor-not-allowed rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm opacity-50">
-                Account settings
-            </button>
-
-            <form th:action="@{/logout}" method="post" id="logout-form">
-                <button type="submit" id="signout-button"
-                        class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
-                    Sign out
-                </button>
-            </form>
+    <div sec:authorize="isAuthenticated()" id="greeting-div" class="flex items-center gap-3">
+        <div id="greeting" class="text-sm text-slate-600">
+            Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span>
         </div>
-    </nav>
+
+        <a th:if="${isOwnProfile}" href="/account-settings" id="account-settings-button"
+           class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+            Account settings
+        </a>
+
+        <form th:action="@{/logout}" method="post" id="logout-form">
+            <button type="submit" id="signout-button"
+                    class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">
+                Sign out
+            </button>
+        </form>
+    </div>
 
     <div id="profile-header"
          class="mb-8 flex items-center gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

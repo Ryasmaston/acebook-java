@@ -142,6 +142,27 @@ public class PageControllerTest {
     }
 
     @Test
+    public void testAccountSettingsShowsLoggedInUser() throws Exception {
+        User me = savedUser(1L, "me@email.com");
+        loginAs("me@email.com");
+        when(userRepository.findUserByEmail("me@email.com")).thenReturn(Optional.of(me));
+
+        mockMvc.perform(get("/account-settings"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account-settings"))
+                .andExpect(model().attribute("user", me));
+    }
+
+    @Test
+    public void testAccountSettingsReturns404WhenNoLocalUser() throws Exception {
+        loginAs("ghost@email.com");
+        when(userRepository.findUserByEmail("ghost@email.com")).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/account-settings"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     public void testEditProfileSavesBioAndPicture() throws Exception {
         User me = savedUser(1L, "me@email.com");
         loginAs("me@email.com");

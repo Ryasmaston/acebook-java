@@ -9,16 +9,14 @@
     <link rel="stylesheet" href="/main.css" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
 <main class="mx-auto max-w-2xl">
     <h1 class="mb-4 text-3xl font-bold">Edit post</h1>
-    <div sec:authorize="isAuthenticated()" id="greeting" class="mb-6 text-sm text-slate-600">
-        Signed in as <span class="font-semibold" sec:authentication="principal.attributes['email']"></span>
-    </div>
     <form action="#" th:action="@{/edit/__${post.id}__}" th:object="${post}" method="post"
           class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="mb-3">
             <label for="new-post-content" class="mb-1 block text-sm font-medium">Content:</label>
-            <input type="text" th:field="*{content}" id="new-post-content"
+            <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" id="new-post-content"
                    class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500" />
         </p>
         <p class="flex gap-2">

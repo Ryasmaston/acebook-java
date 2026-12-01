@@ -6,15 +6,16 @@
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title>Friends</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         body { font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
-        li { margin-bottom: .5rem; }
-        button { margin-left: .5rem; }
+        li:not(#site-nav li, #chat-popup li) { margin-bottom: .5rem; }
+        button:not(#site-nav button, #chat-popup button) { margin-left: .5rem; }
         #error { color: #b00020; }
     </style>
 </head>
 <body>
-<a href="/posts">Back to posts</a>
+<nav th:replace="~{fragments/navbar :: navbar('friends')}"></nav>
 <p id="error"></p>
 
 <h2>Add a friend</h2>
@@ -89,7 +90,12 @@
                 api('/friends/requests/outgoing')
             ]);
 
-            render('friends', friends, f => f.username);
+            render('friends', friends, f => f.username, f => {
+                const link = document.createElement('a');
+                link.href = `/chat/${f.id}`;
+                link.textContent = 'Message';
+                return [' ', link];
+            });
             render('incoming', incoming, r => r.from.username, r => [
                 button('Accept', `/friends/requests/${r.requestId}/accept`, 'POST'),
                 button('Decline', `/friends/requests/${r.requestId}`, 'DELETE')

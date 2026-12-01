@@ -27,6 +27,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -106,6 +107,69 @@ public class CommentsControllerTest {
         assertThat(captor.getValue().getContent()).isEqualTo("Updated comment");
         assertThat(captor.getValue().getUser()).isSameAs(owner);
         assertThat(captor.getValue().getPost()).isSameAs(post);
+    }
+
+    @Test
+    public void testShowEditRendersEditPageWithComment() throws Exception {
+        User owner = createUser(1L, "owner@email.com");
+        Post post = createPost(12L, owner);
+        Comment comment = createComment(5L, "My comment", owner, post);
+
+        loginAs("owner@email.com");
+        when(commentsRepository.findCommentById(5L)).thenReturn(comment);
+
+        mockMvc.perform(get("/comment/5/edit"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("posts/edit-comment"))
+                .andExpect(model().attribute("comment", comment));
+    }
+
+    @Test
+    public void testUpdateCommentRendersErrorForNonOwner() throws Exception {
+        User owner = createUser(1L, "owner@email.com");
+        User attacker = createUser(2L, "attacker@email.com");
+        Post post = createPost(12L, owner);
+        Comment existingComment = createComment(5L, "Owner comment", owner, post);
+
+        loginAs("attacker@email.com");
+        when(userRepository.findUserByUsername("attacker@email.com")).thenReturn(Optional.of(attacker));
+        when(commentsRepository.findCommentById(5L)).thenReturn(existingComment);
+
+        mockMvc.perform(post("/comment/12/5")
+                        .param("content", "Hacked comment"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("/error"))
+                .andExpect(model().attribute("errorMessage", "You can only edit your own comments"));
+
+        verify(commentsRepository, never()).save(any());
+        assertThat(existingComment.getContent()).isEqualTo("Owner comment");
+    }
+
+    @Test
+    public void testUpdateCommentRendersErrorWhenUserNotFound() throws Exception {
+        loginAs("unknown@email.com");
+        when(userRepository.findUserByUsername("unknown@email.com")).thenReturn(Optional.empty());
+
+        mockMvc.perform(post("/comment/12/5")
+                        .param("content", "Updated comment"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("/error"))
+                .andExpect(model().attribute("errorMessage", "Operation failed - try again later"));
+
+        verify(commentsRepository, never()).save(any());
+    }
+
+    @Test
+    public void testDeleteCommentRendersErrorWhenUserNotFound() throws Exception {
+        loginAs("unknown@email.com");
+        when(userRepository.findUserByUsername("unknown@email.com")).thenReturn(Optional.empty());
+
+        mockMvc.perform(post("/comment/5/delete"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("/error"))
+                .andExpect(model().attribute("errorMessage", "Operation failed - try again later"));
+
+        verify(commentsRepository, never()).delete(any());
     }
 
     @Test
