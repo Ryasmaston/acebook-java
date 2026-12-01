@@ -80,7 +80,7 @@ public class PostControllerTest {
         User user = new User();
         user.setUsername("test@email.com");
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         mockMvc.perform(post("/posts").param("content", "Test post content"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
@@ -112,7 +112,7 @@ public class PostControllerTest {
         post.setUser(user);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
 
         mockMvc.perform(post("/posts/10/delete"))
@@ -144,7 +144,7 @@ public class PostControllerTest {
         post.setUser(user);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(11L)).thenReturn(Optional.of(post));
 
         mockMvc.perform(post("/posts").param("content", "Test post content"))
