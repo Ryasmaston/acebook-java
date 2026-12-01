@@ -21,6 +21,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/messages")
@@ -29,6 +31,7 @@ public class MessagesController {
     public record SendMessageRequest(String content) {}
     public record ReadRequest(Long upToId) {}
     public record ReactionRequest(String emoji) {}
+    public record UnreadResponse(Long friendId, long count) {}
     public record ReadEvent(String type, Long readerId, Long otherId, Long upToId, Instant readAt) {}
     public record ReactionEvent(String type, Long messageId, Long senderId, Long recipientId,
                                 Map<Long, String> reactions) {}
@@ -65,6 +68,20 @@ public class MessagesController {
     UserRepository userRepository;
     @Autowired
     ChatSocketHandler chatSocketHandler;
+
+    @GetMapping("/unread")
+    public List<UnreadResponse> unread(@AuthenticationPrincipal OidcUser principal) {
+        User me = currentUser(principal);
+        Set<Long> friendIds = friendshipRepository.findAcceptedFor(me).stream()
+                .map(f -> f.getRequester().getId().equals(me.getId())
+                        ? f.getAddressee().getId()
+                        : f.getRequester().getId())
+                .collect(Collectors.toSet());
+        return messageRepository.countUnreadBySender(me).stream()
+                .filter(c -> friendIds.contains(c.getSenderId()))
+                .map(c -> new UnreadResponse(c.getSenderId(), c.getUnread()))
+                .toList();
+    }
 
     @GetMapping("/{friendId}")
     public List<MessageResponse> history(@AuthenticationPrincipal OidcUser principal,

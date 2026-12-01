@@ -77,6 +77,29 @@ public class MessagesControllerTest {
     }
 
     @Test
+    public void testUnreadReturnsCountsPerFriendOnly() throws Exception {
+        when(friendshipRepository.findAcceptedFor(me)).thenReturn(List.of(accepted(me, bob)));
+        when(messageRepository.countUnreadBySender(me))
+                .thenReturn(List.of(unread(2L, 3L), unread(3L, 5L)));
+
+        mockMvc.perform(get("/messages/unread"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].friendId").value(2))
+                .andExpect(jsonPath("$[0].count").value(3));
+    }
+
+    @Test
+    public void testUnreadReturnsEmptyListWhenNothingUnread() throws Exception {
+        when(friendshipRepository.findAcceptedFor(me)).thenReturn(List.of(accepted(bob, me)));
+        when(messageRepository.countUnreadBySender(me)).thenReturn(List.of());
+
+        mockMvc.perform(get("/messages/unread"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     public void testHistoryReturnsMessagesOldestFirst() throws Exception {
         when(messageRepository.findConversation(eq(me), eq(bob), any()))
                 .thenReturn(List.of(message(11L, bob, me, "second"), message(10L, me, bob, "first")));
@@ -274,6 +297,13 @@ public class MessagesControllerTest {
         Message m = new Message(sender, recipient, content);
         m.setId(id);
         return m;
+    }
+
+    private MessageRepository.UnreadCount unread(Long senderId, Long count) {
+        return new MessageRepository.UnreadCount() {
+            public Long getSenderId() { return senderId; }
+            public Long getUnread() { return count; }
+        };
     }
 
     private void loginAs(String email) {

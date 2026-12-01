@@ -93,6 +93,7 @@
 <body th:attr="data-friend-id=${friendId}"
       class="chat-page min-h-screen text-slate-800 px-4 py-8">
 <div class="mx-auto max-w-3xl">
+  <nav th:replace="~{fragments/navbar :: navbar('friends')}"></nav>
   <header class="mb-6 flex items-center justify-between">
     <h1 class="text-3xl font-black tracking-tight text-white drop-shadow">Acebook</h1>
     <a href="/friends-page"

@@ -9,11 +9,9 @@
     <link rel="stylesheet" href="/main.css" />
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
 <main class="mx-auto max-w-2xl">
     <h1 class="mb-4 text-3xl font-bold">Edit post</h1>
-    <div sec:authorize="isAuthenticated()" id="greeting" class="mb-6 text-sm text-slate-600">
-        Signed in as <span class="font-semibold" sec:authentication="principal.attributes['email']"></span>
-    </div>
     <form action="#" th:action="@{/edit/__${post.id}__}" th:object="${post}" method="post"
           class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="mb-3">
