@@ -6,6 +6,7 @@ import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.like.CommentLikeRepository;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,8 @@ public class PostControllerTest {
     private CommentRepository commentsRepository;
     @MockitoBean
     private PostLikeRepository postLikeRepository;
+    @MockitoBean
+    private CommentLikeRepository commentLikeRepository;
 
     @AfterEach
     public void clearSecurityContext() {
