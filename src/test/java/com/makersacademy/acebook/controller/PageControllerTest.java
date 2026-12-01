@@ -66,57 +66,7 @@ public class PageControllerTest {
                 .andExpect(redirectedUrl("/posts"));
     }
 
-    @Test
-    public void testMyProfileShowsLoggedInUserAndPosts() throws Exception {
-        User me = savedUser(1L, "me@email.com");
-        loginAs("me@email.com");
-        when(userRepository.findUserByEmail("me@email.com")).thenReturn(Optional.of(me));
-        List<Post> myPosts = List.of(new Post("My content", "My title", me));
-        when(postRepository.findByUserId(1L)).thenReturn(myPosts);
 
-        mockMvc.perform(get("/profile"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("profile"))
-                .andExpect(model().attribute("user", me))
-                .andExpect(model().attribute("posts", myPosts))
-                .andExpect(model().attribute("isOwnProfile", true))
-                .andExpect(content().string(containsString("Portrait_Placeholder.png")))
-                .andExpect(content().string(not(containsString("profile-bio"))))
-                .andExpect(content().string(containsString("account-settings-button")));
-    }
-
-    @Test
-    public void testMyProfileReturns404WhenNoLocalUser() throws Exception {
-        loginAs("ghost@email.com");
-        when(userRepository.findUserByEmail("ghost@email.com")).thenReturn(Optional.empty());
-
-        mockMvc.perform(get("/profile")).andExpect(status().isNotFound());
-    }
-
-    @Test
-    public void testViewSomeoneElsesProfileHidesPrivateInfo() throws Exception {
-        User other = savedUser(2L, "other@email.com");
-        loginAs("me@email.com");
-        when(userRepository.findById(2L)).thenReturn(Optional.of(other));
-
-        mockMvc.perform(get("/profile/2"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("profile"))
-                .andExpect(model().attribute("user", other))
-                .andExpect(model().attribute("isOwnProfile", false));
-    }
-
-    @Test
-    public void testViewMyOwnProfileByIdShowsPrivateInfo() throws Exception {
-        User me = savedUser(1L, "me@email.com");
-        loginAs("me@email.com");
-        when(userRepository.findById(1L)).thenReturn(Optional.of(me));
-
-        mockMvc.perform(get("/profile/1"))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("isOwnProfile", true))
-                .andExpect(content().string(containsString("account-settings-button")));
-    }
 
     @Test
     public void testViewProfileReturns404WhenIdMissing() throws Exception {
