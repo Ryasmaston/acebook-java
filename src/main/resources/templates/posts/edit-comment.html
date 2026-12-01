@@ -8,12 +8,9 @@
     <link rel="stylesheet" href="/main.css" />
 </head>
 <body>
+<nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
 
 <h1>Edit comment</h1>
-
-<div sec:authorize="isAuthenticated()" id="greeting">
-    Signed in as <span sec:authentication="principal.attributes['email']"></span>
-</div>
 
 <form action="#" th:action="@{/comment/__${comment.post.id}__/__${comment.id}__}" th:object="${comment}" method="post">
     <p>Content: <input type="text" th:field="*{content}" th:id="new-comment-content" /></p>
