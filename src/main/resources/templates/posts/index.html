@@ -100,7 +100,7 @@
                         onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
                     <div class="sm:max-w-sm">
                         <header>
-                            <h2 th:id="'reactors-title-' + ${post.id}">Reactions</h2>
+                            <h2 th:id="'reactors-title-' + ${post.id}">Post Reactions</h2>
                         </header>
                         <section class="grid gap-4">
                             <th:block th:each="type : ${reactionTypes}">
@@ -132,23 +132,110 @@
 
             </div>
             <!--            END - like button for posts -->
+
             <div id="comments" class="border-t border-slate-200 pt-4">
                 <ul class="space-y-3">
                     <button
                             th:data-collapse-target="'comments-collapse-' + ${post.id}"
                             class="group inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200/80 hover:text-slate-900" type="button">
                         <span>View comments</span>
-                        <!-- Rotating chevron (rotates 180deg when collapse.js adds the [open] attribute) -->
                         <svg viewBox="0 0 20 20" fill="currentColor"
                              class="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180">
                             <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
                         </svg>
                     </button>
-                    <div th:data-collapse="'comments-collapse-' + ${post.id}"  class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
-                        <div class="space-y-3 border-t border-slate-200 pt-4 pb-2">
+                    <div th:data-collapse="'comments-collapse-' + ${post.id}" class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
+                        <div class="space-y-3 border-t border-slate-200 pt-4 pb-8">
+
                             <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
-                             class="ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 py-2">
+                                 class="relative mb-7 ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 pt-2 pb-3">
                                 <li th:text="${comment.content}" class="min-w-0 text-sm break-words"></li>
+
+                                <!--            START - like button for comments -->
+                                <div th:id="'comment-like-section-' + ${comment.id}"
+                                     th:with="commentLikesForComment=${commentLikes.?[comment.id == __${comment.id}__]},
+                                          commentLikerNames=${commentLikesForComment.![user.username]},
+                                          myCommentIdx=${commentLikerNames.indexOf(#authentication.principal.attributes['email'])},
+                                          myCommentReaction=${myCommentIdx >= 0 ? commentLikesForComment[myCommentIdx].reaction : null}"
+                                     class="absolute left-3 top-full z-10 flex -translate-y-1/4 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[0.9em] shadow-sm">
+
+                                    <details class="relative flex items-center">
+                                        <summary th:id="'comment-react-trigger-' + ${comment.id}"
+                                                 th:text="${myCommentReaction != null} ? ${myCommentReaction.emoji} : 'Like'"
+                                                 th:classappend="${myCommentReaction != null} ? 'bg-blue-100 shadow-inner' : ''"
+                                                 th:attr="aria-pressed=${myCommentReaction != null}"
+                                                 aria-haspopup="true"
+                                                 class="block cursor-pointer list-none rounded-md border border-blue-600 px-2 py-[3px] text-xs leading-none font-medium text-blue-600 hover:bg-blue-50 select-none">
+                                            Like
+                                        </summary>
+
+                                        <form th:action="@{/comments/{id}/like(id=${comment.id})}" method="post"
+                                              th:attr="hx-post=@{/comments/{id}/like(id=${comment.id})}, hx-target='#comment-like-section-' + ${comment.id}, hx-select='#comment-like-section-' + ${comment.id}"
+                                              hx-swap="outerHTML"
+                                              class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg">
+                                            <button th:each="type : ${reactionTypes}"
+                                                    type="submit"
+                                                    name="reaction"
+                                                    th:value="${type.name()}"
+                                                    th:text="${type.emoji}"
+                                                    th:id="'comment-react-' + ${type.name()} + '-' + ${comment.id}"
+                                                    th:aria-label="${type.label}"
+                                                    th:title="${type.label}"
+                                                    th:classappend="${myCommentReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400' : ''"
+                                                    class="cursor-pointer rounded-full px-1.5 py-0.5 text-base hover:scale-125 hover:bg-slate-100">
+                                            </button>
+                                        </form>
+                                    </details>
+
+                                    <button th:if="${!commentLikerNames.isEmpty()}"
+                                            type="button"
+                                            th:id="'comment-like-count-' + ${comment.id}"
+                                            th:data-dialog="'comment-reactors-dialog-' + ${comment.id}"
+                                            th:text="${commentLikerNames.size()} + (${commentLikerNames.size()} == 1 ? ' react' : ' reacts')"
+                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
+                                            class="cursor-pointer text-xs text-slate-600 hover:underline">1 react</button>
+                                    <span th:if="${commentLikerNames.isEmpty()}"
+                                          th:id="'comment-like-count-' + ${comment.id}"
+                                          class="text-xs text-slate-600">0 reacts</span>
+
+                                    <th:block th:each="type : ${reactionTypes}">
+                                        <span th:if="${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size() > 0}"
+                                              th:text="${type.emoji} + ' ' + ${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size()}"
+                                              th:id="'comment-reaction-count-' + ${type.name()} + '-' + ${comment.id}"
+                                              class="text-xs text-slate-600"></span>
+                                    </th:block>
+
+                                    <dialog th:id="'comment-reactors-dialog-' + ${comment.id}" class="dialog"
+                                            th:aria-labelledby="'comment-reactors-title-' + ${comment.id}"
+                                            onpointerdown="this.dataset.backdropPress = event.target === this"
+                                            onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+                                        <div class="sm:max-w-sm">
+                                            <header>
+                                                <h2 th:id="'comment-reactors-title-' + ${comment.id}">Comment Reactions</h2>
+                                            </header>
+                                            <section class="grid gap-4">
+                                                <th:block th:each="type : ${reactionTypes}">
+                                                    <div th:with="group=${commentLikesForComment.?[reaction.name() == '__${type.name()}__']}">
+                                                        <div th:if="${!group.isEmpty()}">
+                                                            <p class="text-xl" th:text="${type.emoji}"></p>
+                                                            <ul>
+                                                                <li th:each="like : ${group}"
+                                                                    th:text="${like.user.username}"
+                                                                    class="text-sm text-slate-600"></li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </th:block>
+                                            </section>
+                                            <footer>
+                                                <button type="button" class="btn" data-variant="outline"
+                                                        onclick="this.closest('dialog').close()">Close</button>
+                                            </footer>
+                                        </div>
+                                    </dialog>
+                                </div>
+                                <!--            END - like button for comments -->
+
                                 <div th:id="'comment-buttons-' + ${comment.id}" th:if="${comment.user.username == #authentication.principal.attributes['email']}">
                                     <button type="button" th:id="'edit-comment-' + ${comment.id}"
                                             th:data-dialog="'edit-comment-dialog-' + ${comment.id}"
@@ -204,26 +291,29 @@
                                             </footer>
                                         </div>
                                     </dialog>
+                                </div>
                             </div>
-                        </div>
+
                             <form th:object="${comment}"
-                          th:id="'comment-form-' + ${post.id}"
-                          th:action="@{/comments/{id}(id=${post.id})}"
-                          method="post"
-                          class="ml-4 flex flex-wrap items-center gap-2">
-                        <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
-                               class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500" />
-                        <p class="flex gap-1">
-                            <input th:id="'comment-submit-' + ${post.id}" type="submit" value="Submit"
-                                   class="cursor-pointer rounded-md bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800" />
-                            <input type="reset" value="Reset"
-                                   class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" />
-                        </p>
-                    </form>
+                                  th:id="'comment-form-' + ${post.id}"
+                                  th:action="@{/comments/{id}(id=${post.id})}"
+                                  method="post"
+                                  class="ml-4 flex flex-wrap items-center gap-2">
+                                <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
+                                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500" />
+                                <p class="flex gap-1">
+                                    <input th:id="'comment-submit-' + ${post.id}" type="submit" value="Submit"
+                                           class="cursor-pointer rounded-md bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800" />
+                                    <input type="reset" value="Reset"
+                                           class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" />
+                                </p>
+                            </form>
+
                         </div>
                     </div>
                 </ul>
             </div>
+          
             <div id="post-buttons" th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
                  style="display: inline-flex"
                  class="mt-4 gap-2">
