@@ -3,6 +3,7 @@ package com.makersacademy.acebook.controller.likes;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.model.like.PostLike;
+import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
@@ -12,6 +13,7 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.view.RedirectView;
 
 import java.util.Optional;
@@ -29,7 +31,7 @@ public class PostLikesController {
     UserRepository userRepository;
 
     @PostMapping("/posts/{id}/like")
-    public RedirectView toggleLike(@PathVariable Long id) {
+    public RedirectView toggleLike(@PathVariable Long id, @RequestParam ReactionType reaction) {
         DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
                 .getContext()
                 .getAuthentication()
@@ -53,9 +55,15 @@ public class PostLikesController {
                 .findByUserAndPost(loggedInUser, targetPost);
 
         if (existingLike.isPresent()) {
-            postLikeRepository.delete(existingLike.get());
+            PostLike like = existingLike.get();
+            if (like.getReaction() == reaction) {
+                postLikeRepository.delete(like);
+            } else {
+                like.setReaction(reaction);
+                postLikeRepository.save(like);
+            }
         } else {
-            postLikeRepository.save(new PostLike(loggedInUser, targetPost));
+            postLikeRepository.save(new PostLike(loggedInUser, targetPost, reaction));
         }
 
         return new RedirectView("/posts");

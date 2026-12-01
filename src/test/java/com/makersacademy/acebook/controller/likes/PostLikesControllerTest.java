@@ -3,6 +3,7 @@ package com.makersacademy.acebook.controller.likes;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.model.like.PostLike;
+import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
@@ -48,7 +49,7 @@ public class PostLikesControllerTest {
     }
 
     @Test
-    public void testToggleLikeCreatesLikeWhenNoneExists() throws Exception {
+    public void testReactCreatesLikeWhenNoneExists() throws Exception {
         User user = new User("test@email.com");
         user.setId(1L);
         Post post = new Post();
@@ -59,7 +60,8 @@ public class PostLikesControllerTest {
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
         when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/posts/10/like"))
+        mockMvc.perform(post("/posts/10/like")
+                        .param("reaction", "LOVE"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
 
@@ -67,23 +69,26 @@ public class PostLikesControllerTest {
         verify(postLikeRepository).save(captor.capture());
         assertThat(captor.getValue().getUser()).isSameAs(user);
         assertThat(captor.getValue().getPost()).isSameAs(post);
+        assertThat(captor.getValue().getReaction()).isSameAs(ReactionType.LOVE);
         verify(postLikeRepository, never()).delete(any());
     }
 
     @Test
-    public void testToggleLikeRemovesLikeWhenOneExists() throws Exception {
+    public void testReactSameReactionRemovesLike() throws Exception {
         User user = new User("test@email.com");
         user.setId(1L);
         Post post = new Post();
         post.setId(10L);
-        PostLike existingLike = new PostLike(user, post);
+        ReactionType reaction = ReactionType.LIKE;
+        PostLike existingLike = new PostLike(user, post, reaction);
 
         loginAs("test@email.com");
         when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
         when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.of(existingLike));
 
-        mockMvc.perform(post("/posts/10/like"))
+        mockMvc.perform(post("/posts/10/like")
+                        .param("reaction", "LIKE"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/posts"));
 
@@ -100,7 +105,8 @@ public class PostLikesControllerTest {
         when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(99L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/posts/99/like"))
+        mockMvc.perform(post("/posts/99/like")
+                        .param("reaction", "LIKE"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("/error"))
                 .andExpect(model().attribute("errorMessage", "No post found"));
@@ -114,10 +120,47 @@ public class PostLikesControllerTest {
         loginAs("test@email.com");
         when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/posts/10/like"))
+        mockMvc.perform(post("/posts/10/like")
+                        .param("reaction", "LIKE"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("/error"))
                 .andExpect(model().attribute("errorMessage", "Operation failed - try again later"));
+
+        verify(postLikeRepository, never()).save(any());
+        verify(postLikeRepository, never()).delete(any());
+    }
+
+    @Test
+    public void testReactDifferentReactionUpdatesExistingLike() throws Exception {
+        User user = new User("test@email.com");
+        user.setId(1L);
+        Post post = new Post();
+        post.setId(10L);
+        PostLike existingLike = new PostLike(user, post, ReactionType.LIKE);
+
+        loginAs("test@email.com");
+        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(postRepository.findById(10L)).thenReturn(Optional.of(post));
+        when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.of(existingLike));
+
+        mockMvc.perform(post("/posts/10/like")
+                        .param("reaction", "LOVE"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/posts"));
+
+        verify(postLikeRepository).save(existingLike);
+        assertThat(existingLike.getReaction()).isSameAs(ReactionType.LOVE);
+        verify(postLikeRepository, never()).delete(any());
+
+    }
+
+    @Test
+    public void testReactWithInvalidReactionReturns400() throws Exception {
+        loginAs("test@email.com");
+
+        mockMvc.perform(post("/posts/10/like")
+                        .param("reaction", "BANANA"))
+                .andExpect(status().isBadRequest());
 
         verify(postLikeRepository, never()).save(any());
         verify(postLikeRepository, never()).delete(any());
