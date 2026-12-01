@@ -13,6 +13,18 @@ import java.time.Instant;
 import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
+    interface UnreadCount {
+        Long getSenderId();
+        Long getUnread();
+    }
+
+    @Query("""
+            select m.sender.id as senderId, count(m) as unread from Message m
+            where m.recipient = :recipient and m.readAt is null
+            group by m.sender.id
+            """)
+    List<UnreadCount> countUnreadBySender(@Param("recipient") User recipient);
+
     @Query("""
             select m from Message m
             where (m.sender = :a and m.recipient = :b)
