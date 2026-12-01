@@ -77,7 +77,6 @@
                     </form>
                 </details>
 
-                <!-- Total: clickable (opens the dialog) only when there is at least one react -->
                 <button th:if="${!likerNames.isEmpty()}"
                         type="button"
                         th:id="'like-count-' + ${post.id}"
@@ -89,7 +88,6 @@
                       th:id="'like-count-' + ${post.id}"
                       class="text-sm text-slate-600">0 reacts</span>
 
-                <!-- Dialog: who reacted, grouped by emoji -->
                 <dialog th:id="'reactors-dialog-' + ${post.id}" class="dialog"
                         th:aria-labelledby="'reactors-title-' + ${post.id}"
                         onpointerdown="this.dataset.backdropPress = event.target === this"
@@ -119,7 +117,6 @@
                     </div>
                 </dialog>
 
-                <!-- Per-emoji summary, e.g. 👍 2  ❤️ 1 -->
                 <th:block th:each="type : ${reactionTypes}">
         <span th:if="${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size() > 0}"
               th:text="${type.emoji} + ' ' + ${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size()}"
