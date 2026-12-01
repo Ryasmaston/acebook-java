@@ -16,7 +16,7 @@
 </div>
 
 <form action="#" th:action="@{/comment/__${comment.post.id}__/__${comment.id}__}" th:object="${comment}" method="post">
-    <p>Content: <input type="text" th:field="*{content}" th:id="new-comment-content" /></p>
+    <p>Content: <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" th:id="new-comment-content" /></p>
     <p><input id="submit-new-comment" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
 </form>
 
