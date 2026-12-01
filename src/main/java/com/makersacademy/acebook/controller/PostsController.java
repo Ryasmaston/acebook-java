@@ -4,6 +4,7 @@ import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.model.like.PostLike;
+import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
@@ -52,8 +53,9 @@ public class PostsController {
     public String index(Model model) {
         Iterable<Post> posts = postRepository.findAllByOrderByIdDesc();
 //         Iterable<Comment> comments = commentRepository.findAll();
-        Iterable<PostLike> postLikes = postLikeRepository.findAll();
+        Iterable<PostLike> postLikes = postLikeRepository.findAllByOrderByIdAsc();
         Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
+        model.addAttribute("reactionTypes", ReactionType.values());
         model.addAttribute("postLikes", postLikes);
         model.addAttribute("comments", comments);
         model.addAttribute("comment", new Comment());
