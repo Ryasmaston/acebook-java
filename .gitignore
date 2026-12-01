@@ -12,3 +12,4 @@ dependency-reduced-pom.xml
 **/.DS_Store
 /src/main/resources/application.yml
 CLAUDE.md
+.env
