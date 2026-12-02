@@ -60,6 +60,10 @@
         if (!reduceMotion.matches && node.animate) node.animate(keyframes, { duration, easing: 'ease-out' });
     }
 
+    function pickerTheme() {
+        return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    }
+
 
     function renderBadge(pulse = false) {
         const total = [...unread.values()].reduce((sum, n) => sum + n, 0);
@@ -75,13 +79,13 @@
     function renderMenu() {
         if (!friendsLoaded) return;
         if (friendsFailed) {
-            list.replaceChildren(el('li', 'px-4 py-3 text-slate-500',
+            list.replaceChildren(el('li', 'px-4 py-3 text-slate-500 dark:text-slate-400',
                 'Couldn’t load your friends. Refresh the page to try again.'));
             return;
         }
         if (friends.length === 0) {
-            const item = el('li', 'px-4 py-3 text-slate-500', 'Add friends to start chatting. ');
-            const link = el('a', 'font-medium text-indigo-700 hover:underline', 'Find friends');
+            const item = el('li', 'px-4 py-3 text-slate-500 dark:text-slate-400', 'Add friends to start chatting. ');
+            const link = el('a', 'font-medium text-indigo-700 hover:underline dark:text-indigo-400', 'Find friends');
             link.href = '/friends-page';
             item.appendChild(link);
             list.replaceChildren(item);
@@ -93,7 +97,7 @@
             const count = unread.get(friend.id) || 0;
             const item = el('li');
             const row = el('button',
-                'm-0 flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none');
+                'm-0 flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none dark:hover:bg-slate-700 dark:focus-visible:bg-slate-700');
             row.type = 'button';
             row.id = `nav-chat-${friend.id}`;
             const avatar = el('img', 'h-9 w-9 shrink-0 rounded-full object-cover');
@@ -101,7 +105,7 @@
             avatar.alt = '';
             row.appendChild(avatar);
             row.appendChild(el('span',
-                `min-w-0 flex-1 truncate ${count ? 'font-semibold text-slate-900' : 'text-slate-700'}`, nameOf(friend)));
+                `min-w-0 flex-1 truncate ${count ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200'}`, nameOf(friend)));
             if (count) {
                 row.appendChild(el('span',
                     'shrink-0 rounded-full bg-pink-600 px-2 text-xs font-bold leading-5 text-white', String(count)));
@@ -165,7 +169,7 @@
         popupProfile.href = `/profile/${friend.id}`;
         popupError.textContent = '';
         popupInput.value = '';
-        popupList.replaceChildren(el('li', 'py-6 text-center text-slate-500', 'Loading messages...'));
+        popupList.replaceChildren(el('li', 'py-6 text-center text-slate-500 dark:text-slate-400', 'Loading messages...'));
         popup.hidden = false;
         if (wasHidden) {
             animate(popup, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 180);
@@ -205,7 +209,7 @@
         const sorted = [...open.messages.values()].sort((a, b) => a.id - b.id);
 
         if (sorted.length === 0) {
-            popupList.replaceChildren(el('li', 'py-6 text-center text-slate-500',
+            popupList.replaceChildren(el('li', 'py-6 text-center text-slate-500 dark:text-slate-400',
                 `No messages yet. Say hello to ${nameOf(open.friend)}.`));
             return;
         }
@@ -219,8 +223,8 @@
 
             item.appendChild(el('span', 'sr-only', isMine ? 'You:' : `${nameOf(open.friend)}:`));
             const bubble = el('p', isMine
-                ? 'whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-indigo-600 px-3 py-1.5 text-white'
-                : 'whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-slate-100 px-3 py-1.5 text-slate-900',
+                    ? 'whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-indigo-600 px-3 py-1.5 text-white'
+                    : 'whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-slate-100 px-3 py-1.5 text-slate-900 dark:bg-slate-700 dark:text-slate-100',
                 message.content);
             if (message.sentAt) {
                 bubble.title = new Date(message.sentAt).toLocaleString([], {
@@ -234,7 +238,7 @@
             if (chips) bubbleWrap.appendChild(chips);
             line.appendChild(bubbleWrap);
             const reactButton = el('button',
-                `m-0 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-base text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-indigo-500 group-hover:opacity-100 ${reactingTo === message.id ? 'opacity-100' : 'opacity-40'}`,
+                `m-0 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-base text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-indigo-500 group-hover:opacity-100 ${reactingTo === message.id ? 'opacity-100' : 'opacity-40'}`,
                 '☺');
             reactButton.type = 'button';
             reactButton.id = `chat-popup-react-${message.id}`;
@@ -247,7 +251,7 @@
 
             if (reactingTo === message.id) item.appendChild(renderQuickReactions(message.id));
             if (message === lastSeen) {
-                item.appendChild(el('span', 'mt-0.5 text-[11px] text-slate-500', 'Seen'));
+                item.appendChild(el('span', 'mt-0.5 text-[11px] text-slate-500 dark:text-slate-400', 'Seen'));
             }
             return item;
         }));
@@ -269,8 +273,8 @@
             const selected = emoji === mine;
             const chip = el('button',
                 `m-0 cursor-pointer rounded-full px-1.5 text-xs leading-5 shadow-sm ring-1 ${selected
-                    ? 'bg-indigo-50 font-semibold text-indigo-700 ring-indigo-300'
-                    : 'bg-white text-slate-600 ring-slate-200 hover:ring-slate-300'}`,
+                    ? 'bg-indigo-50 font-semibold text-indigo-700 ring-indigo-300 dark:bg-indigo-900 dark:text-indigo-200 dark:ring-indigo-700'
+                    : 'bg-white text-slate-600 ring-slate-200 hover:ring-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-600 dark:hover:ring-slate-500'}`,
                 count > 1 ? `${emoji} ${count}` : emoji);
             chip.type = 'button';
             chip.setAttribute('aria-pressed', String(selected));
@@ -285,13 +289,13 @@
 
     function renderQuickReactions(messageId) {
         const mine = myReaction(open.messages.get(messageId));
-        const bar = el('div', 'mt-1 flex items-center gap-0.5 rounded-full bg-white px-1 py-0.5 shadow-md ring-1 ring-slate-200');
+        const bar = el('div', 'mt-1 flex items-center gap-0.5 rounded-full bg-white px-1 py-0.5 shadow-md ring-1 ring-slate-200 dark:bg-slate-700 dark:ring-slate-600');
         bar.setAttribute('role', 'group');
         bar.setAttribute('aria-label', 'Choose a reaction');
         bar.dataset.reactionControl = '';
         QUICK_REACTIONS.forEach(emoji => {
             const option = el('button',
-                `m-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-lg hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-500 ${emoji === mine ? 'bg-indigo-50' : ''}`,
+                `m-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-lg hover:bg-slate-100 dark:hover:bg-slate-600 focus-visible:outline-2 focus-visible:outline-indigo-500 ${emoji === mine ? 'bg-indigo-50 dark:bg-indigo-900' : ''}`,
                 emoji);
             option.type = 'button';
             option.setAttribute('aria-label', emoji === mine ? `Remove ${emoji} reaction` : `React with ${emoji}`);
@@ -302,7 +306,7 @@
             bar.appendChild(option);
         });
         const more = el('button',
-            'm-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-base font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500',
+            'm-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-base font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-600 dark:hover:text-white focus-visible:outline-2 focus-visible:outline-indigo-500',
             '+');
         more.type = 'button';
         more.setAttribute('aria-label', 'More reactions');
@@ -341,7 +345,7 @@
             pickerOverlay.setAttribute('role', 'dialog');
             pickerOverlay.setAttribute('aria-label', 'Choose a reaction');
             const picker = document.createElement('emoji-picker');
-            picker.className = 'light';
+            picker.className = pickerTheme();
             picker.style.cssText = 'width:100%;height:100%;';
             picker.addEventListener('emoji-click', event => {
                 const id = Number(pickerOverlay.dataset.messageId);
@@ -354,6 +358,8 @@
             pickerOverlay.appendChild(picker);
             popup.appendChild(pickerOverlay);
         }
+        // The picker is created once, so re-apply the current theme every time it opens
+        pickerOverlay.querySelector('emoji-picker').className = pickerTheme();
         pickerOverlay.dataset.messageId = String(messageId);
         pickerOverlay.hidden = false;
         pickerOverlay.querySelector('emoji-picker')?.focus();

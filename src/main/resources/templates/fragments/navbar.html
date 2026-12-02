@@ -7,11 +7,11 @@
             integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
             crossorigin="anonymous"></script>
     <nav id="site-nav" aria-label="Main"
-         class="fixed inset-x-0 top-0 z-40 h-16 border-b border-slate-200 bg-white font-sans text-sm text-slate-800 shadow-sm">
+         class="fixed inset-x-0 top-0 z-40 h-16 border-b border-slate-200 bg-white font-sans text-sm text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <div class="mx-auto flex h-full w-full max-w-5xl items-center gap-6 px-4">
             <a href="/posts" id="nav-home"
                class="group relative shrink-0 text-xl font-bold">
-                <span class="relative z-10">Acebook</span>
+                <span class="relative z-10 dark:text-white">Acebook</span>
                 <span aria-hidden="true"
                       class="pointer-events-none absolute inset-0 z-20
                          bg-clip-text text-transparent
@@ -35,11 +35,11 @@
             <div sec:authorize="isAuthenticated()" class="flex shrink-0 gap-1">
                 <a href="/posts" id="nav-posts"
                    class="rounded-md px-3 py-1.5 font-medium"
-                   th:classappend="${active == 'posts'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+                   th:classappend="${active == 'posts'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
                    th:attr="aria-current=${active == 'posts'} ? 'page' : null">Posts</a>
                 <a href="/friends-page" id="nav-friends"
                    class="rounded-md px-3 py-1.5 font-medium"
-                   th:classappend="${active == 'friends'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
+                   th:classappend="${active == 'friends'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
                    th:attr="aria-current=${active == 'friends'} ? 'page' : null">Friends</a>
             </div>
 
@@ -53,56 +53,57 @@
                            th:attr="hx-get=@{/users/search}"
                            hx-trigger="input changed delay:300ms, search"
                            hx-target="#user-search-results"
-                           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+                           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400" />
 
                     <div id="user-search-results" class="hidden group-focus-within:block"></div>
                 </div>
             </div>
 
             <div sec:authorize="isAuthenticated()" id="greeting-div" class="flex min-w-0 shrink-0 items-center gap-3">
+                <th:block th:replace="~{fragments/theme-toggle :: themeToggle}"></th:block>
                 <div class="relative shrink-0">
                     <button type="button" id="nav-messages-button" aria-label="Messages"
                             aria-haspopup="true" aria-expanded="false" aria-controls="nav-messages-menu"
-                            class="relative m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500">
+                            class="relative m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
                         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/>
                         </svg>
                         <span id="nav-messages-badge" hidden
-                              class="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-pink-600 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white"></span>
+                              class="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-pink-600 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                     <div id="nav-messages-menu" hidden
-                         class="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-                        <p class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900">Messages</p>
+                         class="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
+                        <p class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900 dark:border-slate-700 dark:text-slate-100">Messages</p>
                         <ul id="nav-messages-list" class="max-h-80 overflow-y-auto py-1" aria-label="Friends to message">
-                            <li class="px-4 py-3 text-slate-500">Loading friends...</li>
+                            <li class="px-4 py-3 text-slate-500 dark:text-slate-400">Loading friends...</li>
                         </ul>
                     </div>
                 </div>
-                <div id="greeting" class="min-w-0 truncate text-slate-600">Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span></div>
+                <div id="greeting" class="min-w-0 truncate text-slate-600 dark:text-slate-300">Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span></div>
                 <div class="relative shrink-0">
                     <button type="button" id="nav-account-button" aria-label="Account menu"
                             aria-haspopup="true" aria-expanded="false" aria-controls="nav-account-menu"
-                            class="m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500">
+                            class="m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
                         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m6 9 6 6 6-6"/>
                         </svg>
                     </button>
                     <div id="nav-account-menu" hidden
-                         class="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                         class="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800">
                         <a href="/profile" id="nav-profile"
                            class="block px-4 py-2 font-medium"
-                           th:classappend="${active == 'profile'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
+                           th:classappend="${active == 'profile'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white'"
                            th:attr="aria-current=${active == 'profile'} ? 'page' : null">Profile</a>
                         <a href="/account-settings" id="account-settings-button"
                            class="block px-4 py-2 font-medium"
-                           th:classappend="${active == 'account-settings'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
+                           th:classappend="${active == 'account-settings'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white'"
                            th:attr="aria-current=${active == 'account-settings'} ? 'page' : null">Account settings</a>
-                        <div class="my-1 border-t border-slate-100"></div>
+                        <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
                         <form th:action="@{/logout}" method="post" id="logout-form" class="m-0">
                             <button type="submit" id="signout-button"
-                                    class="m-0 block w-full cursor-pointer px-4 py-2 text-left font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900">Sign out</button>
+                                    class="m-0 block w-full cursor-pointer px-4 py-2 text-left font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white">Sign out</button>
                         </form>
                     </div>
                 </div>
@@ -112,19 +113,19 @@
 
     <th:block sec:authorize="isAuthenticated()">
         <section id="chat-popup" hidden aria-labelledby="chat-popup-name"
-                 class="fixed bottom-4 right-4 z-50 flex h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white font-sans text-sm text-slate-800 shadow-2xl ring-1 ring-slate-900/10">
-            <header class="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+                 class="fixed bottom-4 right-4 z-50 flex h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white font-sans text-sm text-slate-800 shadow-2xl ring-1 ring-slate-900/10 dark:bg-slate-800 dark:text-slate-100 dark:ring-white/10">
+            <header class="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
                 <a id="chat-popup-profile" href="#" title="View profile"
                    class="group flex min-w-0 flex-1 items-center gap-3 rounded-lg">
                     <img id="chat-popup-avatar" alt="" src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
                          class="h-9 w-9 shrink-0 rounded-full object-cover">
                     <div class="min-w-0 flex-1">
-                        <h2 id="chat-popup-name" class="truncate font-semibold text-slate-900 group-hover:underline">Chat</h2>
-                        <p id="chat-popup-status" class="h-4 text-xs text-slate-500" aria-live="polite"></p>
+                        <h2 id="chat-popup-name" class="truncate font-semibold text-slate-900 group-hover:underline dark:text-slate-100">Chat</h2>
+                        <p id="chat-popup-status" class="h-4 text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></p>
                     </div>
                 </a>
                 <button type="button" id="chat-popup-close" aria-label="Close chat"
-                        class="m-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                        class="m-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white">
                     <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
                          stroke-linecap="round" aria-hidden="true">
                         <path d="M6 6l12 12M18 6 6 18"/>
@@ -132,17 +133,17 @@
                 </button>
             </header>
             <div id="chat-popup-messages"
-                 class="min-h-0 flex-1 overflow-y-auto bg-white px-3 py-3">
+                 class="min-h-0 flex-1 overflow-y-auto bg-white px-3 py-3 dark:bg-slate-800">
                 <ol id="chat-popup-list" class="flex flex-col gap-1" aria-label="Conversation"></ol>
             </div>
-            <form id="chat-popup-form" class="m-0 flex shrink-0 gap-2 border-t border-slate-200 p-3">
+            <form id="chat-popup-form" class="m-0 flex shrink-0 gap-2 border-t border-slate-200 p-3 dark:border-slate-700">
                 <input id="chat-popup-input" type="text" maxlength="1000" autocomplete="off"
                        placeholder="Write a message..." aria-label="Message"
-                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:ring-indigo-900">
                 <button type="submit"
                         class="m-0 cursor-pointer rounded-full bg-indigo-600 px-4 py-1.5 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">Send</button>
             </form>
-            <p id="chat-popup-error" class="shrink-0 px-4 pb-2 text-xs text-red-600 empty:hidden" role="alert"></p>
+            <p id="chat-popup-error" class="shrink-0 px-4 pb-2 text-xs text-red-600 empty:hidden dark:text-red-400" role="alert"></p>
         </section>
         <script src="/navbar-menu.js" defer></script>
         <script src="/navbar-chat.js" defer></script>
