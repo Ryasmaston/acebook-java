@@ -28,7 +28,7 @@
         </p>
     </form>
 
-    <div th:replace="fragments/posts :: posts (${posts}, ${comments}, false)"></div>
+    <div th:replace="~{fragments/posts :: posts (${posts}, ${comments}, false)}"></div>
 </main>
 <script>
     document.addEventListener('htmx:afterSettle', () => {
