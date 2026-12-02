@@ -1,6 +1,8 @@
 package com.makersacademy.acebook.controller;
 
 import com.makersacademy.acebook.model.Comment;
+import com.makersacademy.acebook.repository.like.CommentLikeRepository;
+import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.mockito.ArgumentCaptor;
 import com.makersacademy.acebook.repository.CommentRepository;
 import org.junit.jupiter.api.Test;
@@ -52,6 +54,12 @@ public class ProfileControllerTest {
 
     @MockitoBean
     private CommentRepository commentRepository;
+
+    @MockitoBean
+    private CommentLikeRepository commentLikeRepository;
+
+    @MockitoBean
+    private PostLikeRepository postLikeRepository;
 
     @AfterEach
     public void clearSecurityContext() {
