@@ -83,8 +83,7 @@ public class CommentLikeTest {
         driver.close();
     }
 
-    // helper methods
-
+    // Some methods to help with the tests below
     private By trigger() {
         return By.id("comment-react-trigger-" + testComment.getId());
     }
@@ -97,7 +96,14 @@ public class CommentLikeTest {
         return By.id("comment-reactors-dialog-" + testComment.getId());
     }
 
-    // Opens the menu, then clicks the chosen emoji (the menu is hidden until opened)
+    private void openComments() {
+        By toggle = By.cssSelector("[data-collapse-target='comments-collapse-" + testPost.getId() + "']");
+        wait.until(ExpectedConditions.elementToBeClickable(toggle)).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("comment-like-count-" + testComment.getId())));
+    }
+
+    // This particular helper method opens the menu, then clicks the chosen emoji (the menu is hidden until opened)
     private void react(ReactionType type) {
         wait.until(ExpectedConditions.elementToBeClickable(trigger())).click();
         By option = By.id("comment-react-" + type.name() + "-" + testComment.getId());
@@ -107,6 +113,8 @@ public class CommentLikeTest {
     @Test
     public void testCommentStartsWithNoReacts() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
 
         wait.until(ExpectedConditions.visibilityOfElementLocated(count()));
 
@@ -118,6 +126,8 @@ public class CommentLikeTest {
     public void testUserCanReactToComment() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
+        openComments();
+
         react(ReactionType.LIKE);
         wait.until(ExpectedConditions.textToBe(count(), "1 react"));
 
@@ -128,6 +138,8 @@ public class CommentLikeTest {
     @Test
     public void testUserCanRemoveReactionByClickingSameEmoji() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
 
         react(ReactionType.LIKE);
         wait.until(ExpectedConditions.textToBe(count(), "1 react"));
@@ -142,6 +154,8 @@ public class CommentLikeTest {
     @Test
     public void testUserCanChangeReaction() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
 
         react(ReactionType.LIKE);
         wait.until(ExpectedConditions.textToBe(count(), "1 react"));
@@ -159,6 +173,8 @@ public class CommentLikeTest {
     public void testReactButtonShowsPressedStateOnlyWhenReacted() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
+        openComments();
+
         wait.until(ExpectedConditions.visibilityOfElementLocated(trigger()));
         assertEquals("false", driver.findElement(trigger()).getDomAttribute("aria-pressed"));
 
@@ -175,6 +191,8 @@ public class CommentLikeTest {
 
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
 
+        openComments();
+
         wait.until(ExpectedConditions.textToBe(count(), "1 react"));
         assertEquals("Like", driver.findElement(trigger()).getText());
 
@@ -189,6 +207,8 @@ public class CommentLikeTest {
         commentLikeRepository.save(new CommentLike(otherUser, testComment, ReactionType.LOVE));
 
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
 
         react(ReactionType.LIKE);
         wait.until(ExpectedConditions.textToBe(count(), "2 reacts"));
@@ -206,6 +226,8 @@ public class CommentLikeTest {
         commentLikeRepository.save(new CommentLike(otherUser, testComment, ReactionType.LOVE));
 
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
 
         react(ReactionType.LIKE);
         wait.until(ExpectedConditions.textToBe(count(), "2 reacts"));
