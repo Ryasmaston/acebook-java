@@ -4,19 +4,23 @@
 <head lang="en">
     <meta charset="UTF-8"/>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <th:block th:replace="~{fragments/theme-head :: themeHead}"></th:block>
     <title>Acebook</title>
     <link rel="stylesheet" href="/main.css" />
 </head>
-<body>
+<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8 dark:bg-slate-900 dark:text-slate-100">
 <nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
 
 <h1>Edit comment</h1>
 
 <form action="#" th:action="@{/comment/__${comment.post.id}__/__${comment.id}__}" th:object="${comment}" method="post">
-    <p>Content: <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" th:id="new-comment-content" /></p>
-    <p><input id="submit-new-comment" type="submit" value="Submit" /> <input type="reset" value="Reset" /></p>
+    <p>Content: <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" th:id="new-comment-content"
+                       class="rounded-md border border-slate-300 bg-white px-2 py-1 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" /></p>
+    <p><input id="submit-new-comment" type="submit" value="Submit"
+              class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" />
+        <input type="reset" value="Reset"
+               class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" /></p>
 </form>
 
 </body>
 </html>
-

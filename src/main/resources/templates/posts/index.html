@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-vega.cdn.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <th:block th:replace="~{fragments/theme-head :: themeHead}"></th:block>
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
     <title>Acebook</title>
     <link rel="stylesheet" href="/main.css" />
@@ -13,7 +14,7 @@
             integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
             crossorigin="anonymous"></script>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
+<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8 dark:bg-slate-900 dark:text-slate-100">
 <nav th:replace="~{fragments/navbar :: navbar('posts')}"></nav>
 <div class="group relative mx-auto mb-6 w-full max-w-md">
     <input type="text"
@@ -23,18 +24,18 @@
            th:attr="hx-get=@{/users/search}"
            hx-trigger="input changed delay:300ms, search"
            hx-target="#user-search-results"
-           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400" />
 
     <div id="user-search-results" class="hidden group-focus-within:block"></div>
 </div>
 <main class="mx-auto max-w-2xl">
-    <h1 class="mb-4 text-3xl font-bold">Posts</h1>
+    <h1 class="mb-4 text-3xl font-bold dark:text-slate-100">Posts</h1>
     <form action="#" th:action="@{/posts}" th:object="${post}" method="post"
-          class="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          class="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <p class="mb-3">
             <label for="new-post-content" class="mb-1 block text-sm font-medium">Content:</label>
             <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" id="new-post-content"
-                   class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500" />
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100" />
         </p>
         <p class="flex gap-2">
             <input id="submit-new-post" type="submit" value="Submit"
@@ -44,9 +45,9 @@
 
     <ul class="space-y-6">
         <div th:each="post: ${posts}"
-             class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+             class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
             <li th:id="'post-' + ${post.id}" th:text="${post.content}"
-                class="mb-4 text-lg break-words"></li>
+                class="mb-4 text-lg break-words dark:text-slate-100"></li>
             <!--            START - like button for posts -->
             <div th:id="'like-section-' + ${post.id}"
                  th:with="postLikesForPost=${postLikes.?[post.id == __${post.id}__]},
@@ -58,17 +59,17 @@
                 <details class="relative">
                     <summary th:id="'react-trigger-' + ${post.id}"
                              th:text="${myReaction != null} ? ${myReaction.emoji} : 'Like'"
-                             th:classappend="${myReaction != null} ? 'bg-blue-100 shadow-inner translate-y-px' : ''"
+                             th:classappend="${myReaction != null} ? 'bg-blue-100 shadow-inner translate-y-px dark:bg-blue-900' : ''"
                              th:attr="aria-pressed=${myReaction != null}"
                              aria-haspopup="true"
-                             class="cursor-pointer list-none rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 select-none">
+                             class="cursor-pointer list-none rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 select-none dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">
                         Like
                     </summary>
 
                     <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post"
                           th:attr="hx-post=@{/posts/{id}/like(id=${post.id})}, hx-target='#like-section-' + ${post.id}, hx-select='#like-section-' + ${post.id}"
                           hx-swap="outerHTML"
-                          class="absolute left-0 z-10 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg">
+                          class="absolute left-0 z-10 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
                         <button th:each="type : ${reactionTypes}"
                                 type="submit"
                                 name="reaction"
@@ -77,8 +78,8 @@
                                 th:id="'react-' + ${type.name()} + '-' + ${post.id}"
                                 th:aria-label="${type.label}"
                                 th:title="${type.label}"
-                                th:classappend="${myReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400' : ''"
-                                class="cursor-pointer rounded-full px-2 py-1 text-xl hover:scale-125 hover:bg-slate-100">
+                                th:classappend="${myReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400 dark:bg-blue-900' : ''"
+                                class="cursor-pointer rounded-full px-2 py-1 text-xl hover:scale-125 hover:bg-slate-100 dark:hover:bg-slate-700">
                         </button>
                     </form>
                 </details>
@@ -89,10 +90,10 @@
                         th:data-dialog="'reactors-dialog-' + ${post.id}"
                         th:text="${likerNames.size()} + (${likerNames.size()} == 1 ? ' react' : ' reacts')"
                         onclick="document.getElementById(this.dataset.dialog).showModal()"
-                        class="cursor-pointer text-sm text-slate-600 hover:underline">1 react</button>
+                        class="cursor-pointer text-sm text-slate-600 hover:underline dark:text-slate-300">1 react</button>
                 <span th:if="${likerNames.isEmpty()}"
                       th:id="'like-count-' + ${post.id}"
-                      class="text-sm text-slate-600">0 reacts</span>
+                      class="text-sm text-slate-600 dark:text-slate-300">0 reacts</span>
 
                 <dialog th:id="'reactors-dialog-' + ${post.id}" class="dialog"
                         th:aria-labelledby="'reactors-title-' + ${post.id}"
@@ -110,7 +111,7 @@
                                         <ul>
                                             <li th:each="like : ${group}"
                                                 th:text="${like.user.username}"
-                                                class="text-sm text-slate-600"></li>
+                                                class="text-sm text-slate-600 dark:text-slate-300"></li>
                                         </ul>
                                     </div>
                                 </div>
@@ -127,29 +128,29 @@
         <span th:if="${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size() > 0}"
               th:text="${type.emoji} + ' ' + ${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size()}"
               th:id="'reaction-count-' + ${type.name()} + '-' + ${post.id}"
-              class="text-sm text-slate-600"></span>
+              class="text-sm text-slate-600 dark:text-slate-300"></span>
                 </th:block>
 
             </div>
             <!--            END - like button for posts -->
 
-            <div id="comments" class="border-t border-slate-200 pt-4">
+            <div id="comments" class="border-t border-slate-200 pt-4 dark:border-slate-700">
                 <ul class="space-y-3">
                     <button
                             th:data-collapse-target="'comments-collapse-' + ${post.id}"
-                            class="group inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200/80 hover:text-slate-900" type="button">
+                            class="group inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200/80 hover:text-slate-900 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 dark:hover:text-white" type="button">
                         <span>View comments</span>
                         <svg viewBox="0 0 20 20" fill="currentColor"
-                             class="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180">
+                             class="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180 dark:text-slate-300">
                             <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
                         </svg>
                     </button>
                     <div th:data-collapse="'comments-collapse-' + ${post.id}" class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
-                        <div th:id="'comments-list-' + ${post.id}" class="space-y-3 border-t border-slate-200 pt-4 pb-8">
+                        <div th:id="'comments-list-' + ${post.id}" class="space-y-3 border-t border-slate-200 pt-4 pb-8 dark:border-slate-700">
 
                             <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
-                                 class="relative mb-7 ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 pt-2 pb-3">
-                                <li th:text="${comment.content}" class="min-w-0 text-sm break-words"></li>
+                                 class="relative mb-7 ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 pt-2 pb-3 dark:bg-slate-700">
+                                <li th:text="${comment.content}" class="min-w-0 text-sm break-words dark:text-slate-100"></li>
 
                                 <!--            START - like button for comments -->
                                 <div th:id="'comment-like-section-' + ${comment.id}"
@@ -157,22 +158,22 @@
                                           commentLikerNames=${commentLikesForComment.![user.username]},
                                           myCommentIdx=${commentLikerNames.indexOf(#authentication.principal.attributes['email'])},
                                           myCommentReaction=${myCommentIdx >= 0 ? commentLikesForComment[myCommentIdx].reaction : null}"
-                                     class="absolute left-3 top-full z-10 flex -translate-y-1/4 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[0.9em] shadow-sm">
+                                     class="absolute left-3 top-full z-10 flex -translate-y-1/4 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[0.9em] shadow-sm dark:border-slate-600 dark:bg-slate-800">
 
                                     <details class="relative flex items-center">
                                         <summary th:id="'comment-react-trigger-' + ${comment.id}"
                                                  th:text="${myCommentReaction != null} ? ${myCommentReaction.emoji} : 'Like'"
-                                                 th:classappend="${myCommentReaction != null} ? 'bg-blue-100 shadow-inner' : ''"
+                                                 th:classappend="${myCommentReaction != null} ? 'bg-blue-100 shadow-inner dark:bg-blue-900' : ''"
                                                  th:attr="aria-pressed=${myCommentReaction != null}"
                                                  aria-haspopup="true"
-                                                 class="block cursor-pointer list-none rounded-md border border-blue-600 px-2 py-[3px] text-xs leading-none font-medium text-blue-600 hover:bg-blue-50 select-none">
+                                                 class="block cursor-pointer list-none rounded-md border border-blue-600 px-2 py-[3px] text-xs leading-none font-medium text-blue-600 hover:bg-blue-50 select-none dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">
                                             Like
                                         </summary>
 
                                         <form th:action="@{/comments/{id}/like(id=${comment.id})}" method="post"
                                               th:attr="hx-post=@{/comments/{id}/like(id=${comment.id})}, hx-target='#comment-like-section-' + ${comment.id}, hx-select='#comment-like-section-' + ${comment.id}"
                                               hx-swap="outerHTML"
-                                              class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg">
+                                              class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
                                             <button th:each="type : ${reactionTypes}"
                                                     type="submit"
                                                     name="reaction"
@@ -181,8 +182,8 @@
                                                     th:id="'comment-react-' + ${type.name()} + '-' + ${comment.id}"
                                                     th:aria-label="${type.label}"
                                                     th:title="${type.label}"
-                                                    th:classappend="${myCommentReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400' : ''"
-                                                    class="cursor-pointer rounded-full px-1.5 py-0.5 text-base hover:scale-125 hover:bg-slate-100">
+                                                    th:classappend="${myCommentReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400 dark:bg-blue-900' : ''"
+                                                    class="cursor-pointer rounded-full px-1.5 py-0.5 text-base hover:scale-125 hover:bg-slate-100 dark:hover:bg-slate-700">
                                             </button>
                                         </form>
                                     </details>
@@ -193,16 +194,16 @@
                                             th:data-dialog="'comment-reactors-dialog-' + ${comment.id}"
                                             th:text="${commentLikerNames.size()} + (${commentLikerNames.size()} == 1 ? ' react' : ' reacts')"
                                             onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs text-slate-600 hover:underline">1 react</button>
+                                            class="cursor-pointer text-xs text-slate-600 hover:underline dark:text-slate-300">1 react</button>
                                     <span th:if="${commentLikerNames.isEmpty()}"
                                           th:id="'comment-like-count-' + ${comment.id}"
-                                          class="text-xs text-slate-600">0 reacts</span>
+                                          class="text-xs text-slate-600 dark:text-slate-300">0 reacts</span>
 
                                     <th:block th:each="type : ${reactionTypes}">
                                         <span th:if="${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size() > 0}"
                                               th:text="${type.emoji} + ' ' + ${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size()}"
                                               th:id="'comment-reaction-count-' + ${type.name()} + '-' + ${comment.id}"
-                                              class="text-xs text-slate-600"></span>
+                                              class="text-xs text-slate-600 dark:text-slate-300"></span>
                                     </th:block>
 
                                     <dialog th:id="'comment-reactors-dialog-' + ${comment.id}" class="dialog"
@@ -221,7 +222,7 @@
                                                             <ul>
                                                                 <li th:each="like : ${group}"
                                                                     th:text="${like.user.username}"
-                                                                    class="text-sm text-slate-600"></li>
+                                                                    class="text-sm text-slate-600 dark:text-slate-300"></li>
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -240,7 +241,7 @@
                                     <button type="button" th:id="'edit-comment-' + ${comment.id}"
                                             th:data-dialog="'edit-comment-dialog-' + ${comment.id}"
                                             onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs font-medium text-blue-600 hover:underline">Edit</button>
+                                            class="cursor-pointer text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">Edit</button>
                                     <dialog th:id="'edit-comment-dialog-' + ${comment.id}" class="dialog"
                                             th:aria-labelledby="'edit-comment-title-' + ${comment.id}"
                                             onpointerdown="this.dataset.backdropPress = event.target === this"
@@ -274,7 +275,7 @@
                                     <button type="button" th:id="'delete-comment-' + ${comment.id}"
                                             th:data-dialog="'delete-comment-dialog-' + ${comment.id}"
                                             onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs font-medium text-red-600 hover:underline">Delete</button>
+                                            class="cursor-pointer text-xs font-medium text-red-600 hover:underline dark:text-red-400">Delete</button>
                                     <dialog th:id="'delete-comment-dialog-' + ${comment.id}" class="alert-dialog"
                                             th:aria-labelledby="'delete-comment-title-' + ${comment.id}"
                                             th:aria-describedby="'delete-comment-description-' + ${comment.id}">
@@ -307,12 +308,12 @@
                                   method="post"
                                   class="ml-4 flex flex-wrap items-center gap-2">
                                 <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
-                                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500" />
+                                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400" />
                                 <p class="flex gap-1">
                                     <input th:id="'comment-submit-' + ${post.id}" type="submit" value="Submit"
-                                           class="cursor-pointer rounded-md bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800" />
+                                           class="cursor-pointer rounded-md bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500" />
                                     <input type="reset" value="Reset"
-                                           class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100" />
+                                           class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" />
                                 </p>
                             </form>
 
@@ -320,17 +321,17 @@
                     </div>
                 </ul>
             </div>
-          
+
             <div id="post-buttons" th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
                  style="display: inline-flex"
                  class="mt-4 gap-2">
                 <a th:id="'edit-' + ${post.id}" th:href="@{'/edit/' + ${post.id}}" th:object="${post}" role="button">
-                    <button class="cursor-pointer rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50">Edit</button>
+                    <button class="cursor-pointer rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">Edit</button>
                 </a>
                 <button type="button" th:id="'delete-post-' + ${post.id}"
                         th:data-dialog="'delete-post-dialog-' + ${post.id}"
                         onclick="document.getElementById(this.dataset.dialog).showModal()"
-                        class="cursor-pointer rounded-md border border-red-600 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">Delete</button>
+                        class="cursor-pointer rounded-md border border-red-600 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-400 dark:text-red-400 dark:hover:bg-slate-700">Delete</button>
                 <dialog th:id="'delete-post-dialog-' + ${post.id}" class="alert-dialog"
                         th:aria-labelledby="'delete-post-title-' + ${post.id}"
                         th:aria-describedby="'delete-post-description-' + ${post.id}">

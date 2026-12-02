@@ -3,8 +3,9 @@
 <head>
     <title>Error</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <th:block th:replace="~{fragments/theme-head :: themeHead}"></th:block>
 </head>
-<body>
+<body class="bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100">
 <nav th:replace="~{fragments/navbar :: navbar('')}"></nav>
 <h1>Something went wrong!</h1>
 
@@ -12,6 +13,6 @@
     An unexpected error occurred.
 </p>
 
-<a href="/posts">Return to posts</a>
+<a href="/posts" class="dark:text-blue-400">Return to posts</a>
 </body>
 </html>
