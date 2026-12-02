@@ -13,6 +13,7 @@
         li:not(#site-nav li, #chat-popup li) { margin-bottom: .5rem; }
         button:not(#site-nav button, #chat-popup button) { margin-left: .5rem; }
         #error { color: #b00020; }
+        .dark #error { color: #f87171; }
     </style>
 </head>
 <body class="bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100">
@@ -21,8 +22,10 @@
 
 <h2>Add a friend</h2>
 <form id="add-form">
-    <input id="username" placeholder="Username" aria-label="Username" required>
-    <button type="submit">Send request</button>
+    <input id="username" placeholder="Username" aria-label="Username" required
+           class="rounded-md border border-slate-300 bg-white px-2 py-1 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400">
+    <button type="submit"
+            class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">Send request</button>
 </form>
 <p id="message" role="status"></p>
 
@@ -56,6 +59,7 @@
     function button(label, url, method) {
         const b = document.createElement('button');
         b.textContent = label;
+        b.className = 'cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700';
         b.onclick = async () => {
             b.disabled = true;
             error.textContent = '';
@@ -95,6 +99,7 @@
                 const link = document.createElement('a');
                 link.href = `/chat/${f.id}`;
                 link.textContent = 'Message';
+                link.className = 'text-blue-600 hover:underline dark:text-blue-400';
                 return [' ', link];
             });
             render('incoming', incoming, r => r.from.username, r => [
