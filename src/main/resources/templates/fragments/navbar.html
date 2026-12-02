@@ -3,52 +3,109 @@
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <body>
 <div th:fragment="navbar(active)" class="mb-4 h-16 shrink-0">
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous"></script>
     <nav id="site-nav" aria-label="Main"
-         class="fixed inset-x-0 top-0 z-40 h-16 border-b border-slate-200 bg-white font-sans text-sm text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+         class="fixed inset-x-0 top-0 z-40 h-16 border-b border-slate-200 bg-white font-sans text-sm text-slate-800 shadow-sm">
         <div class="mx-auto flex h-full w-full max-w-5xl items-center gap-6 px-4">
-            <a href="/posts" id="nav-home" class="shrink-0 text-xl font-bold dark:text-white">Acebook</a>
+            <a href="/posts" id="nav-home"
+               class="group relative shrink-0 text-xl font-bold">
+                <span class="relative z-10">Acebook</span>
+                <span aria-hidden="true"
+                      class="pointer-events-none absolute inset-0 z-20
+                         bg-clip-text text-transparent
+                         opacity-0 group-hover:opacity-100
+                         transition-opacity duration-200"
+                      style="
+                          background-image: linear-gradient(
+                              120deg,
+                              #60a5fa,
+                              #3b82f6 40%,
+                              #6366f1 75%,
+                              #60a5fa
+                          );
+                          background-size: 220% 220%;
+                          background-position: center;
+                      ">
+                    Acebook
+                </span>
+            </a>
 
             <div sec:authorize="isAuthenticated()" class="flex shrink-0 gap-1">
                 <a href="/posts" id="nav-posts"
                    class="rounded-md px-3 py-1.5 font-medium"
-                   th:classappend="${active == 'posts'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
+                   th:classappend="${active == 'posts'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
                    th:attr="aria-current=${active == 'posts'} ? 'page' : null">Posts</a>
-                <a href="/profile" id="nav-profile"
-                   class="rounded-md px-3 py-1.5 font-medium"
-                   th:classappend="${active == 'profile'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
-                   th:attr="aria-current=${active == 'profile'} ? 'page' : null">Profile</a>
                 <a href="/friends-page" id="nav-friends"
                    class="rounded-md px-3 py-1.5 font-medium"
-                   th:classappend="${active == 'friends'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
+                   th:classappend="${active == 'friends'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
                    th:attr="aria-current=${active == 'friends'} ? 'page' : null">Friends</a>
             </div>
 
-            <div sec:authorize="isAuthenticated()" id="greeting-div" class="ml-auto flex min-w-0 items-center gap-3">
-                <th:block th:replace="~{fragments/theme-toggle :: themeToggle}"></th:block>
+            <div sec:authorize="isAuthenticated()" class="flex min-w-0 flex-1 justify-center">
+                <div class="group relative w-full max-w-sm">
+                    <input type="text"
+                           name="query"
+                           placeholder="Search usernames..."
+                           aria-label="Search usernames"
+                           autocomplete="off"
+                           th:attr="hx-get=@{/users/search}"
+                           hx-trigger="input changed delay:300ms, search"
+                           hx-target="#user-search-results"
+                           class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
+
+                    <div id="user-search-results" class="hidden group-focus-within:block"></div>
+                </div>
+            </div>
+
+            <div sec:authorize="isAuthenticated()" id="greeting-div" class="flex min-w-0 shrink-0 items-center gap-3">
                 <div class="relative shrink-0">
                     <button type="button" id="nav-messages-button" aria-label="Messages"
                             aria-haspopup="true" aria-expanded="false" aria-controls="nav-messages-menu"
-                            class="relative m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+                            class="relative m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500">
                         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/>
                         </svg>
                         <span id="nav-messages-badge" hidden
-                              class="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-pink-600 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white dark:ring-slate-900"></span>
+                              class="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-pink-600 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white"></span>
                     </button>
                     <div id="nav-messages-menu" hidden
-                         class="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
-                        <p class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900 dark:border-slate-700 dark:text-slate-100">Messages</p>
+                         class="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                        <p class="border-b border-slate-100 px-4 py-3 font-semibold text-slate-900">Messages</p>
                         <ul id="nav-messages-list" class="max-h-80 overflow-y-auto py-1" aria-label="Friends to message">
-                            <li class="px-4 py-3 text-slate-500 dark:text-slate-400">Loading friends...</li>
+                            <li class="px-4 py-3 text-slate-500">Loading friends...</li>
                         </ul>
                     </div>
                 </div>
-                <div id="greeting" class="min-w-0 truncate text-slate-600 dark:text-slate-300">Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span></div>
-                <form th:action="@{/logout}" method="post" id="logout-form" class="m-0 shrink-0">
-                    <button type="submit" id="signout-button"
-                            class="m-0 cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">Sign out</button>
-                </form>
+                <div id="greeting" class="min-w-0 truncate text-slate-600">Signed in as <span class="font-semibold" sec:authentication="principal.attributes['name']"></span></div>
+                <div class="relative shrink-0">
+                    <button type="button" id="nav-account-button" aria-label="Account menu"
+                            aria-haspopup="true" aria-expanded="false" aria-controls="nav-account-menu"
+                            class="m-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500">
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div id="nav-account-menu" hidden
+                         class="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+                        <a href="/profile" id="nav-profile"
+                           class="block px-4 py-2 font-medium"
+                           th:classappend="${active == 'profile'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
+                           th:attr="aria-current=${active == 'profile'} ? 'page' : null">Profile</a>
+                        <a href="/account-settings" id="account-settings-button"
+                           class="block px-4 py-2 font-medium"
+                           th:classappend="${active == 'account-settings'} ? 'bg-indigo-100 text-indigo-800' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
+                           th:attr="aria-current=${active == 'account-settings'} ? 'page' : null">Account settings</a>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <form th:action="@{/logout}" method="post" id="logout-form" class="m-0">
+                            <button type="submit" id="signout-button"
+                                    class="m-0 block w-full cursor-pointer px-4 py-2 text-left font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900">Sign out</button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
@@ -57,18 +114,14 @@
         <section id="chat-popup" hidden aria-labelledby="chat-popup-name"
                  class="fixed bottom-4 right-4 z-50 flex h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl bg-white font-sans text-sm text-slate-800 shadow-2xl ring-1 ring-slate-900/10">
             <header class="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-                <img id="chat-popup-avatar" alt="" src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
-                     class="h-9 w-9 shrink-0 rounded-full object-cover">
-                <div class="min-w-0 flex-1">
-                    <h2 id="chat-popup-name" class="truncate font-semibold text-slate-900">Chat</h2>
-                    <p id="chat-popup-status" class="h-4 text-xs text-slate-500" aria-live="polite"></p>
-                </div>
-                <a id="chat-popup-full" href="#" title="Open full chat" aria-label="Open full chat"
-                   class="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-                    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 4h6v6M20 4l-8 8M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>
-                    </svg>
+                <a id="chat-popup-profile" href="#" title="View profile"
+                   class="group flex min-w-0 flex-1 items-center gap-3 rounded-lg">
+                    <img id="chat-popup-avatar" alt="" src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png"
+                         class="h-9 w-9 shrink-0 rounded-full object-cover">
+                    <div class="min-w-0 flex-1">
+                        <h2 id="chat-popup-name" class="truncate font-semibold text-slate-900 group-hover:underline">Chat</h2>
+                        <p id="chat-popup-status" class="h-4 text-xs text-slate-500" aria-live="polite"></p>
+                    </div>
                 </a>
                 <button type="button" id="chat-popup-close" aria-label="Close chat"
                         class="m-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900">
@@ -91,6 +144,7 @@
             </form>
             <p id="chat-popup-error" class="shrink-0 px-4 pb-2 text-xs text-red-600 empty:hidden" role="alert"></p>
         </section>
+        <script src="/navbar-menu.js" defer></script>
         <script src="/navbar-chat.js" defer></script>
     </th:block>
 </div>

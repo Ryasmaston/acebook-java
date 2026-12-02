@@ -14,28 +14,7 @@
 <body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8 dark:bg-slate-900 dark:text-slate-100">
 <main class="mx-auto max-w-4xl">
 
-    <nav class="mb-6 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-            <a href="/posts" id="nav-home" class="text-xl font-bold dark:text-white">Acebook</a>
-            <a href="/profile" id="back-to-profile" class="text-sm text-blue-600 hover:underline dark:text-blue-400">Back to profile</a>
-        </div>
-        <div class="flex items-center gap-3">
-            <th:block th:replace="~{fragments/theme-toggle :: themeToggle}"></th:block>
-            <div class="text-sm text-slate-600 dark:text-slate-300">
-                Signed in as <span class="font-semibold" th:text="${user.username}"></span>
-            </div>
-            <a href="/friends-page" id="nav-friends"
-               class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
-                Friends
-            </a>
-            <form th:action="@{/logout}" method="post" id="logout-form">
-                <button type="submit" id="signout-button"
-                        class="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
-                    Sign out
-                </button>
-            </form>
-        </div>
-    </nav>
+    <nav th:replace="~{fragments/navbar :: navbar('account-settings')}"></nav>
 
     <h1 class="mb-2 text-2xl font-bold dark:text-slate-100">Account settings</h1>
     <p id="error" class="mb-4 text-sm text-red-600 dark:text-red-400"></p>

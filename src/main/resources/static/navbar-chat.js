@@ -9,7 +9,7 @@
     const popupAvatar = document.getElementById('chat-popup-avatar');
     const popupName = document.getElementById('chat-popup-name');
     const popupStatus = document.getElementById('chat-popup-status');
-    const popupFull = document.getElementById('chat-popup-full');
+    const popupProfile = document.getElementById('chat-popup-profile');
     const popupClose = document.getElementById('chat-popup-close');
     const popupScroller = document.getElementById('chat-popup-messages');
     const popupList = document.getElementById('chat-popup-list');
@@ -21,8 +21,6 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '😡'];
     const PICKER_URL = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.27.0/index.js';
-
-    const pageFriendId = Number(document.body.dataset.friendId) || null;
 
     let friends = [];
     let friendsLoaded = false;
@@ -156,10 +154,6 @@
 
 
     async function openChat(friend) {
-        if (friend.id === pageFriendId) {
-            document.getElementById('content')?.focus();
-            return;
-        }
         stopTyping();
         reactingTo = null;
         closeFullPicker();
@@ -168,7 +162,7 @@
         popupAvatar.src = friend.profilePictureUrl || PLACEHOLDER;
         popupName.textContent = nameOf(friend);
         popupStatus.textContent = '';
-        popupFull.href = `/chat/${friend.id}`;
+        popupProfile.href = `/profile/${friend.id}`;
         popupError.textContent = '';
         popupInput.value = '';
         popupList.replaceChildren(el('li', 'py-6 text-center text-slate-500', 'Loading messages...'));
@@ -502,7 +496,7 @@
         }
 
         const incoming = isFriend(data.senderId);
-        if (!incoming || data.senderId === pageFriendId) return;
+        if (!incoming) return;
         const seenNow = data.senderId === openId && document.visibilityState === 'visible';
         if (seenNow) {
             markRead();
@@ -538,7 +532,7 @@
             const counts = await api('/messages/unread');
             unread.clear();
             counts.forEach(({ friendId, count }) => {
-                if (friendId !== pageFriendId && friendId !== open?.friend.id) unread.set(friendId, count);
+                if (friendId !== open?.friend.id) unread.set(friendId, count);
             });
             renderBadge();
             if (!menu.hidden) renderMenu();
