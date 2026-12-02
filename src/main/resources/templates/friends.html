@@ -6,36 +6,68 @@
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <title>Friends</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-vega.cdn.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style>
-        body { font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
-        li:not(#site-nav li, #chat-popup li) { margin-bottom: .5rem; }
-        button:not(#site-nav button, #chat-popup button) { margin-left: .5rem; }
-        #error { color: #b00020; }
-    </style>
+    <link rel="stylesheet" href="/main.css"/>
 </head>
-<body>
+<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8">
 <nav th:replace="~{fragments/navbar :: navbar('friends')}"></nav>
-<p id="error"></p>
+<main class="mx-auto max-w-2xl space-y-6">
+    <h1 class="text-3xl font-bold">Friends</h1>
 
-<h2>Add a friend</h2>
-<form id="add-form">
-    <input id="username" placeholder="Username" aria-label="Username" required>
-    <button type="submit">Send request</button>
-</form>
-<p id="message" role="status"></p>
+    <p id="error" role="alert"
+       class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700"></p>
 
-<h2>Friends</h2>
-<ul id="friends"></ul>
+    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">Add a friend</h2>
+        <form id="add-form" class="flex gap-2">
+            <input id="username" placeholder="Username" aria-label="Username" required
+                   class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500">
+            <button type="submit"
+                    class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                Send request
+            </button>
+        </form>
+        <p id="message" role="status" class="mt-2 text-sm text-green-700 empty:hidden"></p>
+    </section>
 
-<h2>Incoming requests</h2>
-<ul id="incoming"></ul>
+    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">
+            Friends <span id="friends-count" class="text-slate-400"></span>
+        </h2>
+        <ul id="friends" class="divide-y divide-slate-100"></ul>
+    </section>
 
-<h2>Outgoing requests</h2>
-<ul id="outgoing"></ul>
+    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">
+            Incoming requests <span id="incoming-count" class="text-slate-400"></span>
+        </h2>
+        <ul id="incoming" class="divide-y divide-slate-100"></ul>
+    </section>
+
+
+    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">
+            Outgoing requests <span id="outgoing-count" class="text-slate-400"></span>
+        </h2>
+        <ul id="outgoing" class="divide-y divide-slate-100"></ul>
+    </section>
+</main>
 
 <script>
     const error = document.getElementById('error');
+    const PLACEHOLDER = 'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png';
+
+    const STYLES = {
+        primary: 'cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50',
+        secondary: 'cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50',
+        danger: 'cursor-pointer rounded-md border border-red-200 bg-white px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50'
+    };
+
+    function showError(text) {
+        error.textContent = text;
+        error.classList.toggle('hidden', !text);
+    }
 
     async function api(url, method = 'GET') {
         const headers = {};
@@ -52,34 +84,60 @@
         return response.status === 204 ? null : response.json();
     }
 
-    function button(label, url, method) {
+    function button(label, url, method, style = 'secondary', confirmText = null) {
         const b = document.createElement('button');
         b.textContent = label;
+        b.className = STYLES[style];
         b.onclick = async () => {
+            if (confirmText && !confirm(confirmText)) return;
             b.disabled = true;
-            error.textContent = '';
+            showError('');
             try {
                 await api(url, method);
             } catch (e) {
-                error.textContent = e.message;
+                showError(e.message);
             }
             await load();
         };
         return b;
     }
 
-    function render(id, items, name, buttons = () => []) {
+    function userCell(user) {
+        const link = document.createElement('a');
+        link.href = `/profile/${user.id}`;
+        link.className = 'flex min-w-0 items-center gap-3 hover:underline';
+
+        const img = document.createElement('img');
+        img.src = user.profilePictureUrl || PLACEHOLDER;
+        img.alt = '';
+        img.className = 'h-10 w-10 shrink-0 rounded-full object-cover';
+
+        const name = document.createElement('span');
+        name.textContent = user.username;
+        name.className = 'truncate font-medium';
+
+        link.append(img, name);
+        return link;
+    }
+
+    function render(id, items, user, buttons = () => []) {
         const rows = items.map(item => {
             const li = document.createElement('li');
-            li.append(name(item), ...buttons(item));
+            li.className = 'flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0';
+            const actions = document.createElement('div');
+            actions.className = 'flex shrink-0 gap-2';
+            actions.append(...buttons(item));
+            li.append(userCell(user(item)), actions);
             return li;
         });
         if (rows.length === 0) {
             const li = document.createElement('li');
             li.textContent = 'None';
+            li.className = 'text-sm text-slate-500';
             rows.push(li);
         }
         document.getElementById(id).replaceChildren(...rows);
+        document.getElementById(`${id}-count`).textContent = items.length ? `(${items.length})` : '';
     }
 
     async function load() {
@@ -90,21 +148,18 @@
                 api('/friends/requests/outgoing')
             ]);
 
-            render('friends', friends, f => f.username, f => {
-                const link = document.createElement('a');
-                link.href = `/chat/${f.id}`;
-                link.textContent = 'Message';
-                return [' ', link];
-            });
-            render('incoming', incoming, r => r.from.username, r => [
-                button('Accept', `/friends/requests/${r.requestId}/accept`, 'POST'),
+            render('friends', friends, f => f, f => [
+                button('Unfriend', `/friends/${f.id}`, 'DELETE', 'danger', `Remove ${f.username} from your friends?`)
+            ]);
+            render('incoming', incoming, r => r.from, r => [
+                button('Accept', `/friends/requests/${r.requestId}/accept`, 'POST', 'primary'),
                 button('Decline', `/friends/requests/${r.requestId}`, 'DELETE')
             ]);
-            render('outgoing', outgoing, r => r.to.username, r => [
+            render('outgoing', outgoing, r => r.to, r => [
                 button('Cancel', `/friends/requests/${r.requestId}`, 'DELETE')
             ]);
         } catch (e) {
-            error.textContent = e.message;
+            showError(e.message);
         }
     }
 
@@ -119,7 +174,7 @@
         const input = document.getElementById('username');
         const message = document.getElementById('message');
         const username = input.value.trim();
-        error.textContent = '';
+        showError('');
         message.textContent = '';
         if (!username) return;
 
@@ -129,7 +184,7 @@
             input.value = '';
             await load();
         } catch (e) {
-            error.textContent = sendErrors[e.status] || e.message;
+            showError(sendErrors[e.status] || e.message);
         }
     };
 
