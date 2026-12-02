@@ -3,7 +3,7 @@
       xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 <body>
 
-<div th:fragment="comments (post, comments)" id="comments" class="border-t border-slate-200 pt-4 dark:border-slate-700">
+<div th:fragment="comments (post, comments, isProfile)" id="comments" class="border-t border-slate-200 pt-4 dark:border-slate-700">
     <ul class="space-y-3">
         <button
                 th:data-collapse-target="'comments-collapse-' + ${post.id}"
@@ -22,7 +22,8 @@
                     <li th:text="${comment.content}" class="min-w-0 text-sm break-words dark:text-slate-100"></li>
 
                     <!--            START - like button for comments -->
-                    <div th:id="'comment-like-section-' + ${comment.id}"
+                    <div th:fragment="commentLikeSection(comment, commentLikes, reactionTypes)"
+                         th:id="'comment-like-section-' + ${comment.id}"
                          th:with="commentLikesForComment=${commentLikes.?[comment.id == __${comment.id}__]},
                                           commentLikerNames=${commentLikesForComment.![user.username]},
                                           myCommentIdx=${commentLikerNames.indexOf(#authentication.principal.attributes['email'])},
@@ -39,11 +40,17 @@
                                 Like
                             </summary>
 
+                            <!--<form th:action="${isProfile} ? @{/profile/comments/{id}/like(id=${comment.id})} : @{/comments/{id}/like(id=${comment.id})}" method="post"
+                                  th:attr="hx-post=@{|${isProfile ? '/profile' : ''}/comments/{id}/like|(id=${comment.id})}, hx-target='#comment-like-section-' + ${comment.id}, hx-select='#comment-like-section-' + ${comment.id}"
+                                  hx-swap="outerHTML"
+                                  class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg">-->
                             <form th:action="@{/comments/{id}/like(id=${comment.id})}" method="post"
-                                  th:attr="hx-post=@{/comments/{id}/like(id=${comment.id})}, hx-target='#comment-like-section-' + ${comment.id}, hx-select='#comment-like-section-' + ${comment.id}"
+                                  th:hx-post="@{/comments/{id}/like(id=${comment.id})}"
+                                  th:hx-target="|#comment-like-section-${comment.id}|"
                                   hx-swap="outerHTML"
                                   class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
-                                <button th:each="type : ${reactionTypes}"
+
+                            <button th:each="type : ${reactionTypes}"
                                         type="submit"
                                         name="reaction"
                                         th:value="${type.name()}"
@@ -122,8 +129,9 @@
                                 </header>
                                 <section>
                                     <form th:id="'edit-comment-form-' + ${comment.id}"
-                                          th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
-                                          th:attr="hx-post=@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
+
+                                          th:action="${isProfile} ? @{/profile/comments/{id}/edit(id=${comment.id})} : @{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
+                                          th:attr="hx-post=${isProfile} ? @{/profile/comments/{id}/edit(id=${comment.id})} : @{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
                                           hx-swap="outerHTML"
                                           method="post" class="grid gap-3">
                                         <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>

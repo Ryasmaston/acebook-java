@@ -72,11 +72,18 @@ public class ProfileController {
 
         List<Post> posts = postRepository.findByUserId(user.getId());
         boolean isOwnProfile = principal.getEmail().equals(user.getEmail());
+        Iterable<PostLike> postLikes = postLikeRepository.findAllByOrderByIdAsc();
+        Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
+        Iterable<CommentLike> commentLikes = commentLikeRepository.findAllByOrderByIdAsc();
 
+        model.addAttribute("reactionTypes", ReactionType.values());
+        model.addAttribute("commentLikes", commentLikes);
+        model.addAttribute("postLikes", postLikes);
         model.addAttribute("user", user);
         model.addAttribute("posts", posts);
         model.addAttribute("isOwnProfile", isOwnProfile);
-        model.addAttribute("comments", commentRepository.findAll());
+        model.addAttribute("comments", comments);
+        model.addAttribute("comment", new Comment());
         return "profile";
     }
 

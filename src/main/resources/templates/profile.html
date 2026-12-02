@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat-vega.cdn.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous"></script>
     <th:block th:replace="~{fragments/theme-head :: themeHead}"></th:block>
     <title>Acebook</title>
     <link rel="stylesheet" href="/main.css"/>
@@ -78,5 +81,17 @@
         to posts</a>
 
 </main>
+<script src="https://unpkg.com/@material-tailwind/html@2.3.2/scripts/collapse.js"></script>
+<script>
+        document.body.addEventListener('htmx:afterSwap', function (event) {
+        const collapseContainer = event.target.closest('[data-collapse]');
+        if (collapseContainer) {
+        collapseContainer.classList.remove('h-0');
+        collapseContainer.style.height = 'auto';
+        collapseContainer.style.height = collapseContainer.scrollHeight + 'px';
+        collapseContainer.style.height = newHeight;
+    }
+    });
+</script>
 </body>
 </html>

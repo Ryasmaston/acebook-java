@@ -9,7 +9,8 @@
         <li th:id="'post-' + ${post.id}" th:text="${post.content}"
             class="mb-4 text-lg break-words dark:text-slate-100"></li>
         <!--            START - like button for posts -->
-        <div th:id="'like-section-' + ${post.id}"
+        <div th:fragment="postLikeSection"
+             th:id="'like-section-' + ${post.id}"
              th:with="postLikesForPost=${postLikes.?[post.id == __${post.id}__]},
                       likerNames=${postLikesForPost.![user.username]},
                       myIdx=${likerNames.indexOf(#authentication.principal.attributes['email'])},
@@ -26,8 +27,8 @@
                     Like
                 </summary>
 
-                <form th:action="${isProfile} ? @{/profile/posts/{id}/like(id=${post.id})} : @{/posts/{id}/like(id=${post.id})}" method="post"
-                      th:attr="hx-post=@{|${isProfile ? '/profile' : ''}/posts/{id}/like|(id=${post.id})}, hx-target='#like-section-' + ${post.id}, hx-select='#like-section-' + ${post.id}"
+                <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post"
+                      th:attr="hx-post=@{/posts/{id}/like(id=${post.id})}, hx-target='#like-section-' + ${post.id}"
                       hx-swap="outerHTML"
                       class="absolute left-0 z-10 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
                     <button th:each="type : ${reactionTypes}"
@@ -93,7 +94,7 @@
 
         </div>
         <!--            END - like button for posts -->
-        <div th:replace="fragments/comments :: comments (${post}, ${comments})"></div>
+        <div th:replace="fragments/comments :: comments (${post}, ${comments}, ${isProfile})"></div>
 
         <div id="post-buttons" th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
              style="display: inline-flex"
