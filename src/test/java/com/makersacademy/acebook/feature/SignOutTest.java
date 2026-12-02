@@ -50,6 +50,8 @@ public class SignOutTest {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
         wait.until(ExpectedConditions.urlContains("/posts"));
 
+        driver.findElement(By.id("nav-account-button")).click();
+
         assertTrue(driver.findElement(By.id("signout-button")).isDisplayed());
     }
 
@@ -58,6 +60,7 @@ public class SignOutTest {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
         wait.until(ExpectedConditions.urlContains("/posts"));
 
+        driver.findElement(By.id("nav-account-button")).click();
         driver.findElement(By.id("signout-button")).click();
 
         wait.until(ExpectedConditions.urlContains("auth0.com"));
