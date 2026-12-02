@@ -1,0 +1,32 @@
+<button type="button" th:id="'edit-' + ${post.id}"
+        th:data-dialog="'edit-post-dialog-' + ${post.id}"
+        onclick="document.getElementById(this.dataset.dialog).showModal()"
+        class="cursor-pointer rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">Edit</button>
+<dialog th:id="'edit-post-dialog-' + ${post.id}" class="dialog"
+        th:aria-labelledby="'edit-post-title-' + ${post.id}"
+        onpointerdown="this.dataset.backdropPress = event.target === this"
+        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+        onclose="this.querySelector('form').reset()">
+    <div class="sm:max-w-sm">
+        <header>
+            <h2 th:id="'edit-post-title-' + ${post.id}">Edit post</h2>
+        </header>
+        <section>
+            <form th:id="'edit-post-form-' + ${post.id}"
+                  th:action="${isProfile} ? @{/profile/posts/{id}/edit(id=${post.id})} : @{/edit/{id}(id=${post.id})}"
+                  method="post" class="grid gap-3">
+                <input type="hidden" name="title" th:if="${isProfile}" th:value="${post.title}" />
+                <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
+                       class="input" type="text" name="content" placeholder="Write a post..."
+                       aria-label="Post content" autofocus
+                       th:id="'edit-post-content-' + ${post.id}"
+                       th:value="${post.content}" />
+            </form>
+        </section>
+        <footer>
+            <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+            <button type="submit" class="btn" th:id="'save-post-' + ${post.id}"
+                    th:attr="form='edit-post-form-' + ${post.id}">Save changes</button>
+        </footer>
+    </div>
+</dialog>
