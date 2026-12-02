@@ -3,9 +3,14 @@ package com.makersacademy.acebook.controller;
 import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
+import com.makersacademy.acebook.model.like.CommentLike;
+import com.makersacademy.acebook.model.like.PostLike;
+import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.like.CommentLikeRepository;
+import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,17 +37,31 @@ public class ProfileController {
     @Autowired
     CommentRepository commentRepository;
 
+    @Autowired
+    PostLikeRepository postLikeRepository;
+
+    @Autowired
+    CommentLikeRepository commentLikeRepository;
+
+
     @GetMapping("/profile")
     public String myProfile(@AuthenticationPrincipal OidcUser principal, Model model) {
         User user = userRepository.findUserByEmail(principal.getEmail())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         List<Post> posts = postRepository.findByUserId(user.getId());
+        Iterable<PostLike> postLikes = postLikeRepository.findAllByOrderByIdAsc();
+        Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
+        Iterable<CommentLike> commentLikes = commentLikeRepository.findAllByOrderByIdAsc();
 
+        model.addAttribute("reactionTypes", ReactionType.values());
+        model.addAttribute("commentLikes", commentLikes);
+        model.addAttribute("postLikes", postLikes);
+        model.addAttribute("comments", comments);
+        model.addAttribute("comment", new Comment());
         model.addAttribute("user", user);
         model.addAttribute("posts", posts);
         model.addAttribute("isOwnProfile", true);
-        model.addAttribute("comments", commentRepository.findAll());
         return "profile";
     }
 

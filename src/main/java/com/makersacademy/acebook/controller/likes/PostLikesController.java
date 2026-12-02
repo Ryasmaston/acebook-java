@@ -68,4 +68,43 @@ public class PostLikesController {
 
         return new RedirectView("/posts");
     }
+
+    @PostMapping("/profile/posts/{id}/like")
+    public RedirectView toggleLikeProfile(@PathVariable Long id, @RequestParam ReactionType reaction) {
+        DefaultOidcUser principal = (DefaultOidcUser) SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        String userEmail = (String) principal.getAttributes().get("email");
+
+        User loggedInUser = userRepository
+                .findUserByUsername(userEmail)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Operation failed - try again later"
+                ));
+
+        Post targetPost = postRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No post found"
+                ));
+
+        Optional<PostLike> existingLike = postLikeRepository
+                .findByUserAndPost(loggedInUser, targetPost);
+
+        if (existingLike.isPresent()) {
+            PostLike like = existingLike.get();
+            if (like.getReaction() == reaction) {
+                postLikeRepository.delete(like);
+            } else {
+                like.setReaction(reaction);
+                postLikeRepository.save(like);
+            }
+        } else {
+            postLikeRepository.save(new PostLike(loggedInUser, targetPost, reaction));
+        }
+
+        return new RedirectView("/profile");
+    }
 }
