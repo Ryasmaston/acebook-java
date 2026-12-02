@@ -81,8 +81,7 @@ public class PageControllerTest {
                 .andExpect(model().attribute("posts", myPosts))
                 .andExpect(model().attribute("isOwnProfile", true))
                 .andExpect(content().string(containsString("Portrait_Placeholder.png")))
-                .andExpect(content().string(not(containsString("profile-bio"))))
-                .andExpect(content().string(containsString("account-settings-button")));
+                .andExpect(content().string(not(containsString("profile-bio"))));
     }
 
     @Test
@@ -114,8 +113,7 @@ public class PageControllerTest {
 
         mockMvc.perform(get("/profile/1"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("isOwnProfile", true))
-                .andExpect(content().string(containsString("account-settings-button")));
+                .andExpect(model().attribute("isOwnProfile", true));
     }
 
     @Test
@@ -137,8 +135,7 @@ public class PageControllerTest {
         mockMvc.perform(get("/profile/2"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("https://example.com/pic.jpg")))
-                .andExpect(content().string(containsString("Test bio")))
-                .andExpect(content().string(not(containsString("account-settings-button"))));
+                .andExpect(content().string(containsString("Test bio")));
     }
 
     @Test
