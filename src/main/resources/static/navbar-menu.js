@@ -26,3 +26,28 @@
         }
     });
 })();
+
+(() => {
+    const link = document.getElementById('nav-friends');
+    const badge = document.getElementById('nav-friends-badge');
+    if (!link || !badge) return;
+
+    async function refresh() {
+        try {
+            const response = await fetch('/friends/requests/incoming');
+            if (!response.ok) return;
+            const count = (await response.json()).length;
+            badge.hidden = count === 0;
+            badge.textContent = count > 9 ? '9+' : String(count);
+            link.setAttribute('aria-label', count
+                ? `Friends, ${count} pending request${count === 1 ? '' : 's'}`
+                : 'Friends');
+            link.href = count ? '/friends-page#requests' : '/friends-page';
+        } catch (error) {
+            console.error('Could not load friend requests:', error);
+        }
+    }
+
+    document.addEventListener('friends:changed', refresh);
+    refresh();
+})();
