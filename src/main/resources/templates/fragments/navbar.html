@@ -38,9 +38,10 @@
                    th:classappend="${active == 'posts'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
                    th:attr="aria-current=${active == 'posts'} ? 'page' : null">Posts</a>
                 <a href="/friends-page" id="nav-friends"
-                   class="rounded-md px-3 py-1.5 font-medium"
+                   class="relative rounded-md px-3 py-1.5 font-medium"
                    th:classappend="${active == 'friends'} ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'"
-                   th:attr="aria-current=${active == 'friends'} ? 'page' : null">Friends</a>
+                   th:attr="aria-current=${active == 'friends'} ? 'page' : null">Friends<span id="nav-friends-badge" hidden
+                          class="absolute -right-1.5 -top-1 min-w-[1.125rem] rounded-full bg-rose-600 px-1 text-center text-[11px] font-bold leading-[1.125rem] text-white ring-2 ring-white dark:ring-slate-900"></span></a>
             </div>
 
             <div sec:authorize="isAuthenticated()" class="flex min-w-0 flex-1 justify-center">
