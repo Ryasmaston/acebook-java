@@ -358,7 +358,6 @@
             pickerOverlay.appendChild(picker);
             popup.appendChild(pickerOverlay);
         }
-        // The picker is created once, so re-apply the current theme every time it opens
         pickerOverlay.querySelector('emoji-picker').className = pickerTheme();
         pickerOverlay.dataset.messageId = String(messageId);
         pickerOverlay.hidden = false;
@@ -559,6 +558,29 @@
         await loadUnread();
         connect();
     }
+
+    document.addEventListener('click', event => {
+        const trigger = event.target.closest?.('[data-open-chat]');
+        if (!trigger) return;
+        const id = Number(trigger.dataset.openChat);
+        const friend = friends.find(f => f.id === id) || {
+            id,
+            username: trigger.dataset.chatName,
+            profilePictureUrl: trigger.dataset.chatAvatar || null
+        };
+        closeMenu();
+        openChat(friend);
+    });
+
+    document.addEventListener('friends:changed', async () => {
+        try {
+            friends = await api('/friends');
+            friendsFailed = false;
+            renderMenu();
+        } catch (error) {
+            console.error('Could not reload friends:', error);
+        }
+    });
 
     start();
 })();

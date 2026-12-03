@@ -48,7 +48,6 @@ class UserSearchTest {
         testUser = new User(testUserEmail);
         userRepository.save(testUser);
 
-        // Seed test users in PostgreSQL
         User alice = new User();
         alice.setUsername("alice_smith");
         savedAlice = userRepository.save(alice);
@@ -73,7 +72,6 @@ class UserSearchTest {
 
         WebElement searchInput = driver.findElement(By.name("query"));
         searchInput.click();
-        //Typo checks fuzziness in search is working
         searchInput.sendKeys("alce");
 
         WebElement resultLink = wait.until(
@@ -85,7 +83,6 @@ class UserSearchTest {
         assertTrue(resultLink.getText().contains("alice_smith"));
         assertFalse(driver.findElement(By.id("user-search-results")).getText().contains("bob_builder"));
 
-        // Click the result and verify navigation to /profile/{id}
         resultLink.click();
 
         wait.until(ExpectedConditions.urlContains("/profile/" + savedAlice.getId()));

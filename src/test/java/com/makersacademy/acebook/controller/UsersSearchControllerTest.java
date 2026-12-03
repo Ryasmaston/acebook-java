@@ -105,7 +105,6 @@ public class UsersSearchControllerTest {
         verify(userRepository).fuzzySearch("unknown");
     }
 
-    //Accesses intermediate interface I made to return partial user object
     private UserRepository.UserSearchProjection projection(Long id, String username) {
         return new UserRepository.UserSearchProjection() {
             @Override

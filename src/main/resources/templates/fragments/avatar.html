@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="avatar(user, size)">
+    <img th:if="${user != null and !#strings.isEmpty(user.profilePictureUrl)}"
+         th:src="${user.profilePictureUrl}" alt=""
+         th:class="'shrink-0 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10 ' + ${size}"/>
+    <span th:unless="${user != null and !#strings.isEmpty(user.profilePictureUrl)}" aria-hidden="true"
+          th:text="${user != null and !#strings.isEmpty(user.username)} ? ${#strings.toUpperCase(#strings.substring(user.username, 0, 1))} : '?'"
+          th:class="'inline-flex shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-blue-600 font-semibold text-white ' + ${size}">?</span>
+</th:block>
+</body>
+</html>

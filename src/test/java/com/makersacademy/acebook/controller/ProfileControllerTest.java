@@ -1,8 +1,6 @@
 package com.makersacademy.acebook.controller;
 
 import com.makersacademy.acebook.model.Comment;
-import com.makersacademy.acebook.repository.like.CommentLikeRepository;
-import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.mockito.ArgumentCaptor;
 import com.makersacademy.acebook.repository.CommentRepository;
 import org.junit.jupiter.api.Test;
@@ -22,6 +20,8 @@ import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
 import com.makersacademy.acebook.repository.PostRepository;
 import com.makersacademy.acebook.repository.UserRepository;
+import com.makersacademy.acebook.repository.like.CommentLikeRepository;
+import com.makersacademy.acebook.repository.like.PostLikeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -56,10 +56,10 @@ public class ProfileControllerTest {
     private CommentRepository commentRepository;
 
     @MockitoBean
-    private CommentLikeRepository commentLikeRepository;
+    private PostLikeRepository postLikeRepository;
 
     @MockitoBean
-    private PostLikeRepository postLikeRepository;
+    private CommentLikeRepository commentLikeRepository;
 
     @AfterEach
     public void clearSecurityContext() {
@@ -71,7 +71,9 @@ public class ProfileControllerTest {
         User me = savedUser(1L, "me@email.com");
         loginAs("me@email.com");
         when(userRepository.findUserByEmail("me@email.com")).thenReturn(Optional.of(me));
-        List<Post> myPosts = List.of(new Post("My content", "My title", me));
+        Post myPost = new Post("My content", "My title", me);
+        myPost.setId(10L);
+        List<Post> myPosts = List.of(myPost);
         when(postRepository.findByUserId(1L)).thenReturn(myPosts);
 
         mockMvc.perform(get("/profile"))

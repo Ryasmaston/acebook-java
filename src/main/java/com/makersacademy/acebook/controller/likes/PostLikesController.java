@@ -46,7 +46,7 @@ public class PostLikesController {
         String userEmail = (String) principal.getAttributes().get("email");
 
         User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+                .findUserByEmail(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
@@ -76,7 +76,7 @@ public class PostLikesController {
             model.addAttribute("post", targetPost);
             model.addAttribute("postLikes", postLikeRepository.findAll());
             model.addAttribute("reactionTypes", ReactionType.values());
-            return "fragments/posts :: postLikeSection";
+            return "fragments/post-card :: postLikeSection";
         }
 
         if (referer != null) {

@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/friends")
@@ -47,6 +49,29 @@ public class FriendshipController {
         User me = currentUser(principal);
         return friendshipRepository.findAcceptedFor(me).stream()
                 .map(f -> f.getRequester().getId().equals(me.getId()) ? f.getAddressee() : f.getRequester())
+                .map(FriendResponse::from)
+                .toList();
+    }
+
+    private static final int MAX_SUGGESTIONS = 6;
+
+    @GetMapping("/suggestions")
+    public List<FriendResponse> suggestions(@AuthenticationPrincipal OidcUser principal) {
+        User me = currentUser(principal);
+        Set<Long> excluded = new HashSet<>();
+        excluded.add(me.getId());
+        friendshipRepository.findAcceptedFor(me).forEach(f -> {
+            excluded.add(f.getRequester().getId());
+            excluded.add(f.getAddressee().getId());
+        });
+        friendshipRepository.findByAddresseeAndStatus(me, Friendship.Status.PENDING)
+                .forEach(f -> excluded.add(f.getRequester().getId()));
+        friendshipRepository.findByRequesterAndStatus(me, Friendship.Status.PENDING)
+                .forEach(f -> excluded.add(f.getAddressee().getId()));
+        return userRepository.findAll().stream()
+                .filter(User::isEnabled)
+                .filter(u -> !excluded.contains(u.getId()))
+                .limit(MAX_SUGGESTIONS)
                 .map(FriendResponse::from)
                 .toList();
     }

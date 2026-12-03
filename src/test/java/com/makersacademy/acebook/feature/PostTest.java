@@ -115,7 +115,7 @@ public class PostTest {
         driver.findElement(By.id("submit-new-post")).click();
         long newPostId = testPost.getId() + 1;
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("post-" + newPostId)));
-
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("post-options-" + newPostId))).click();
         wait.until(ExpectedConditions.elementToBeClickable(By.id("edit-" + newPostId))).click();
         By editInput = By.id("edit-post-content-" + newPostId);
         wait.until(ExpectedConditions.visibilityOfElementLocated(editInput));
@@ -137,11 +137,14 @@ public class PostTest {
         ));
         driver.findElement(By.id("new-post-content")).sendKeys("This is a new test post");
         driver.findElement(By.id("submit-new-post")).click();
-        By newPost = By.xpath("//li[contains(., 'This is a new test post')]");
+        By newPost = By.xpath("//p[starts-with(@id, 'post-') and contains(., 'This is a new test post')]");
         String newPostId = wait.until(ExpectedConditions.visibilityOfElementLocated(newPost))
                 .getDomAttribute("id")
                 .replace("post-", "");
         long countBefore = postRepository.count();
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.id("post-options-" + newPostId)
+        )).click();
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.id("delete-post-" + newPostId)
         )).click();

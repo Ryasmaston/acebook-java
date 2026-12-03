@@ -3,8 +3,6 @@ package com.makersacademy.acebook.controller;
 import com.makersacademy.acebook.model.Comment;
 import com.makersacademy.acebook.model.Post;
 import com.makersacademy.acebook.model.User;
-import com.makersacademy.acebook.model.like.CommentLike;
-import com.makersacademy.acebook.model.like.PostLike;
 import com.makersacademy.acebook.model.like.ReactionType;
 import com.makersacademy.acebook.repository.CommentRepository;
 import com.makersacademy.acebook.repository.PostRepository;
@@ -24,7 +22,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.view.RedirectView;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class ProfileController {
@@ -43,25 +45,14 @@ public class ProfileController {
     @Autowired
     CommentLikeRepository commentLikeRepository;
 
-
     @GetMapping("/profile")
     public String myProfile(@AuthenticationPrincipal OidcUser principal, Model model) {
         User user = userRepository.findUserByEmail(principal.getEmail())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        List<Post> posts = postRepository.findByUserId(user.getId());
-        Iterable<PostLike> postLikes = postLikeRepository.findAllByOrderByIdAsc();
-        Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
-        Iterable<CommentLike> commentLikes = commentLikeRepository.findAllByOrderByIdAsc();
-
-        model.addAttribute("reactionTypes", ReactionType.values());
-        model.addAttribute("commentLikes", commentLikes);
-        model.addAttribute("postLikes", postLikes);
-        model.addAttribute("comments", comments);
-        model.addAttribute("comment", new Comment());
         model.addAttribute("user", user);
-        model.addAttribute("posts", posts);
         model.addAttribute("isOwnProfile", true);
+        addFeed(model, user, user);
         return "profile";
     }
 
@@ -70,20 +61,12 @@ public class ProfileController {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        List<Post> posts = postRepository.findByUserId(user.getId());
         boolean isOwnProfile = principal.getEmail().equals(user.getEmail());
-        Iterable<PostLike> postLikes = postLikeRepository.findAllByOrderByIdAsc();
-        Iterable<Comment> comments = commentRepository.findAllByOrderByIdAsc();
-        Iterable<CommentLike> commentLikes = commentLikeRepository.findAllByOrderByIdAsc();
+        User me = isOwnProfile ? user : userRepository.findUserByEmail(principal.getEmail()).orElse(null);
 
-        model.addAttribute("reactionTypes", ReactionType.values());
-        model.addAttribute("commentLikes", commentLikes);
-        model.addAttribute("postLikes", postLikes);
         model.addAttribute("user", user);
-        model.addAttribute("posts", posts);
         model.addAttribute("isOwnProfile", isOwnProfile);
-        model.addAttribute("comments", comments);
-        model.addAttribute("comment", new Comment());
+        addFeed(model, user, me);
         return "profile";
     }
 
@@ -191,5 +174,25 @@ public class ProfileController {
         return new RedirectView("/profile/" + profileId);
     }
 
-}
+    private void addFeed(Model model, User profileUser, User me) {
+        List<Post> posts = new ArrayList<>(postRepository.findByUserId(profileUser.getId()));
+        posts.sort(Comparator.comparing(Post::getId, Comparator.nullsLast(Comparator.reverseOrder())));
 
+        Map<Long, List<Comment>> commentsByPost = new HashMap<>();
+        posts.forEach(p -> commentsByPost.put(p.getId(), new ArrayList<>()));
+        for (Comment c : commentRepository.findAllByOrderByIdAsc()) {
+            if (c.getPost() != null && commentsByPost.containsKey(c.getPost().getId())) {
+                commentsByPost.get(c.getPost().getId()).add(c);
+            }
+        }
+
+        model.addAttribute("posts", posts);
+        model.addAttribute("commentsByPost", commentsByPost);
+        model.addAttribute("postLikes", postLikeRepository.findAllByOrderByIdAsc());
+        model.addAttribute("commentLikes", commentLikeRepository.findAllByOrderByIdAsc());
+        model.addAttribute("reactionTypes", ReactionType.values());
+        model.addAttribute("currentUser", me);
+        model.addAttribute("returnTo", me != null && me.getId().equals(profileUser.getId())
+                ? "/profile" : "/profile/" + profileUser.getId());
+    }
+}

@@ -46,7 +46,7 @@ public class CommentLikesController {
         String userEmail = (String) principal.getAttributes().get("email");
 
         User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+                .findUserByEmail(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
@@ -72,15 +72,13 @@ public class CommentLikesController {
             commentLikeRepository.save(new CommentLike(loggedInUser, targetComment, reaction));
         }
 
-        // 1. If triggered by HTMX, return ONLY the updated commentLikeSection fragment
         if (hxRequest != null) {
             model.addAttribute("comment", targetComment);
             model.addAttribute("commentLikes", commentLikeRepository.findAll());
             model.addAttribute("reactionTypes", ReactionType.values());
-            return "fragments/comments :: commentLikeSection";
+            return "fragments/post-card :: commentLikeSection";
         }
 
-        // 2. Fallback for non-JS standard form submission
         if (referer != null) {
             String path = java.net.URI.create(referer).getPath();
             if (path != null && path.startsWith("/") && !path.startsWith("//")) {
