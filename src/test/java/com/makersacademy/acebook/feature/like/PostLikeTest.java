@@ -85,7 +85,6 @@ public class PostLikeTest {
         return By.id("reactors-dialog-" + testPost.getId());
     }
 
-    // Opens the menu, then clicks the chosen emoji (the menu is hidden until opened)
     private void react(ReactionType type) {
         wait.until(ExpectedConditions.elementToBeClickable(trigger())).click();
         By option = By.id("react-" + type.name() + "-" + testPost.getId());
@@ -206,5 +205,19 @@ public class PostLikeTest {
         assertTrue(dialogText.contains(otherUser.getUsername()));
         assertTrue(dialogText.contains(ReactionType.LIKE.getEmoji()));
         assertTrue(dialogText.contains(ReactionType.LOVE.getEmoji()));
+    }
+
+    @Test
+    public void testUserWithCustomUsernameCanReact() {
+        testUser.setUsername("custom_" + faker.number().digits(6));
+        userRepository.save(testUser);
+
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
+
+        assertEquals(ReactionType.LIKE.getEmoji(), driver.findElement(trigger()).getText());
+        assertEquals("true", driver.findElement(trigger()).getDomAttribute("aria-pressed"));
     }
 }

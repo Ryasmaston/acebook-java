@@ -83,7 +83,6 @@ public class CommentLikeTest {
         driver.close();
     }
 
-    // Some methods to help with the tests below
     private By trigger() {
         return By.id("comment-react-trigger-" + testComment.getId());
     }
@@ -103,7 +102,6 @@ public class CommentLikeTest {
                 By.id("comment-like-count-" + testComment.getId())));
     }
 
-    // This particular helper method opens the menu, then clicks the chosen emoji (the menu is hidden until opened)
     private void react(ReactionType type) {
         wait.until(ExpectedConditions.elementToBeClickable(trigger())).click();
         By option = By.id("comment-react-" + type.name() + "-" + testComment.getId());
@@ -250,5 +248,21 @@ public class CommentLikeTest {
         commentRepository.delete(testComment);
 
         assertEquals(0, commentLikeRepository.count());
+    }
+
+    @Test
+    public void testUserWithCustomUsernameCanReact() {
+        testUser.setUsername("custom_" + faker.number().digits(6));
+        userRepository.save(testUser);
+
+        authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
+
+        openComments();
+
+        react(ReactionType.LIKE);
+        wait.until(ExpectedConditions.textToBe(count(), "1 react"));
+
+        assertEquals(ReactionType.LIKE.getEmoji(), driver.findElement(trigger()).getText());
+        assertEquals("true", driver.findElement(trigger()).getDomAttribute("aria-pressed"));
     }
 }
