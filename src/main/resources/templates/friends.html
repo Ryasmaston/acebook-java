@@ -11,185 +11,335 @@
     <th:block th:replace="~{fragments/theme-head :: themeHead}"></th:block>
     <link rel="stylesheet" href="/main.css"/>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8 dark:bg-slate-900 dark:text-slate-100">
+<body class="min-h-screen bg-slate-100 px-4 pb-16 pt-8 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
 <nav th:replace="~{fragments/navbar :: navbar('friends')}"></nav>
-<main class="mx-auto max-w-2xl space-y-6">
-    <h1 class="text-3xl font-bold dark:text-slate-100">Friends</h1>
 
-    <p id="error" role="alert"
-       class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"></p>
-
-    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <h2 class="mb-3 text-lg font-semibold">Add a friend</h2>
-        <form id="add-form" class="flex gap-2">
-            <input id="username" placeholder="Username" aria-label="Username" required
-                   class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400">
-            <button type="submit"
-                    class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+<main class="mx-auto max-w-5xl space-y-6">
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Friends</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your friends and friend requests.</p>
+        </div>
+        <form id="add-form" class="flex w-full gap-2 sm:w-auto">
+            <label for="username" class="sr-only">Username</label>
+            <input id="username" placeholder="Add friend by username" required autocomplete="off"
+                   class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 sm:w-64 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400">
+            <button type="submit" id="add-submit"
+                    class="m-0 shrink-0 cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50">
                 Send request
             </button>
         </form>
-        <p id="message" role="status" class="mt-2 text-sm text-green-700 empty:hidden dark:text-green-400"></p>
+    </header>
+
+    <p id="message" role="status"
+       class="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800 empty:hidden dark:border-green-900 dark:bg-green-950 dark:text-green-300"></p>
+    <p id="error" role="alert"
+       class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 empty:hidden dark:border-red-900 dark:bg-red-950 dark:text-red-300"></p>
+
+    <section class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div role="tablist" aria-label="Friends sections"
+             class="flex gap-1 border-b border-slate-200 px-3 pt-3 dark:border-slate-700">
+            <button type="button" role="tab" id="tab-friends" data-tab="friends"
+                    aria-controls="panel-friends" aria-selected="true"
+                    class="tab m-0 -mb-px flex cursor-pointer items-center gap-2 rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-900 aria-selected:border-blue-600 aria-selected:text-blue-700 dark:text-slate-400 dark:hover:text-white dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300">
+                Friends <span id="friends-count" class="tab-count"></span>
+            </button>
+            <button type="button" role="tab" id="tab-requests" data-tab="requests"
+                    aria-controls="panel-requests" aria-selected="false" tabindex="-1"
+                    class="tab m-0 -mb-px flex cursor-pointer items-center gap-2 rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-900 aria-selected:border-blue-600 aria-selected:text-blue-700 dark:text-slate-400 dark:hover:text-white dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300">
+                Requests <span id="incoming-count" class="tab-count"></span>
+            </button>
+            <button type="button" role="tab" id="tab-sent" data-tab="sent"
+                    aria-controls="panel-sent" aria-selected="false" tabindex="-1"
+                    class="tab m-0 -mb-px flex cursor-pointer items-center gap-2 rounded-t-lg border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold text-slate-500 hover:text-slate-900 aria-selected:border-blue-600 aria-selected:text-blue-700 dark:text-slate-400 dark:hover:text-white dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300">
+                Sent <span id="outgoing-count" class="tab-count"></span>
+            </button>
+        </div>
+
+        <div id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" class="p-4">
+            <ul id="friends" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></ul>
+        </div>
+        <div id="panel-requests" role="tabpanel" aria-labelledby="tab-requests" class="p-4" hidden>
+            <ul id="incoming" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></ul>
+        </div>
+        <div id="panel-sent" role="tabpanel" aria-labelledby="tab-sent" class="p-4" hidden>
+            <ul id="outgoing" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"></ul>
+        </div>
     </section>
 
-    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <h2 class="mb-3 text-lg font-semibold">
-            Friends <span id="friends-count" class="text-slate-400 dark:text-slate-400"></span>
-        </h2>
-        <ul id="friends" class="divide-y divide-slate-100 dark:divide-slate-700"></ul>
-    </section>
-
-    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <h2 class="mb-3 text-lg font-semibold">
-            Incoming requests <span id="incoming-count" class="text-slate-400 dark:text-slate-400"></span>
-        </h2>
-        <ul id="incoming" class="divide-y divide-slate-100 dark:divide-slate-700"></ul>
-    </section>
-
-
-    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <h2 class="mb-3 text-lg font-semibold">
-            Outgoing requests <span id="outgoing-count" class="text-slate-400 dark:text-slate-400"></span>
-        </h2>
-        <ul id="outgoing" class="divide-y divide-slate-100 dark:divide-slate-700"></ul>
+    <section id="suggestions-section" aria-labelledby="suggestions-title" hidden
+             class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <h2 id="suggestions-title" class="mb-3 text-lg font-semibold text-slate-900 dark:text-white">People you may know</h2>
+        <ul id="suggestions" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></ul>
     </section>
 </main>
 
+<style>
+    .tab-count:empty { display: none; }
+    .tab-count {
+        min-width: 1.25rem; border-radius: 9999px; padding: 0 0.375rem;
+        font-size: 0.75rem; line-height: 1.25rem; text-align: center;
+        background: rgb(241 245 249); color: rgb(71 85 105);
+    }
+    .dark .tab-count { background: rgb(51 65 85); color: rgb(203 213 225); }
+    #tab-requests .tab-count { background: rgb(225 29 72); color: white; }
+</style>
+
 <script>
-    const error = document.getElementById('error');
-    const PLACEHOLDER = 'https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png';
+    (() => {
+        const errorBox = document.getElementById('error');
+        const messageBox = document.getElementById('message');
 
-    const STYLES = {
-        primary: 'cursor-pointer rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50',
-        secondary: 'cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
-        danger: 'cursor-pointer rounded-md border border-red-200 bg-white px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:bg-slate-800 dark:text-red-400 dark:hover:bg-slate-700'
-    };
+        const BTN = {
+            primary: 'm-0 flex-1 cursor-pointer rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50',
+            secondary: 'm-0 flex-1 cursor-pointer rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600',
+        };
 
-    function showError(text) {
-        error.textContent = text;
-        error.classList.toggle('hidden', !text);
-    }
+        const EMPTY = {
+            friends: ['No friends yet', 'Send a request above, or add someone from "People you may know".'],
+            incoming: ['No friend requests', 'When someone adds you, their request will show up here.'],
+            outgoing: ['No sent requests', 'Requests you send that haven’t been answered yet appear here.'],
+        };
 
-    async function api(url, method = 'GET') {
-        const headers = {};
-        const token = document.querySelector('meta[name="_csrf"]');
-        const header = document.querySelector('meta[name="_csrf_header"]');
-        if (method !== 'GET' && token?.content && header?.content) headers[header.content] = token.content;
-
-        const response = await fetch(url, { method, headers });
-        if (!response.ok) {
-            const e = new Error(`${method} ${url} failed (${response.status})`);
-            e.status = response.status;
-            throw e;
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
         }
-        return response.status === 204 ? null : response.json();
-    }
 
-    function button(label, url, method, style = 'secondary', confirmText = null) {
-        const b = document.createElement('button');
-        b.textContent = label;
-        b.className = STYLES[style];
-        b.onclick = async () => {
-            if (confirmText && !confirm(confirmText)) return;
-            b.disabled = true;
-            showError('');
+        function showError(text) { errorBox.textContent = text || ''; }
+        function showMessage(text) { messageBox.textContent = text || ''; }
+
+        async function api(url, method = 'GET') {
+            const headers = {};
+            const token = document.querySelector('meta[name="_csrf"]');
+            const header = document.querySelector('meta[name="_csrf_header"]');
+            if (method !== 'GET' && token?.content && header?.content) headers[header.content] = token.content;
+
+            const response = await fetch(url, { method, headers });
+            if (!response.ok) {
+                const e = new Error(`${method} ${url} failed (${response.status})`);
+                e.status = response.status;
+                throw e;
+            }
+            return response.status === 204 ? null : response.json();
+        }
+
+        function avatar(user, size) {
+            if (user.profilePictureUrl) {
+                const img = el('img', `${size} shrink-0 rounded-full object-cover ring-1 ring-black/5 dark:ring-white/10`);
+                img.src = user.profilePictureUrl;
+                img.alt = '';
+                return img;
+            }
+            const span = el('span',
+                `${size} inline-flex shrink-0 select-none items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-blue-600 font-semibold text-white`,
+                (user.username || '?').charAt(0).toUpperCase());
+            span.setAttribute('aria-hidden', 'true');
+            return span;
+        }
+
+        function actionButton(label, style, run) {
+            const b = el('button', BTN[style], label);
+            b.type = 'button';
+            b.onclick = async () => {
+                b.disabled = true;
+                showError('');
+                showMessage('');
+                try {
+                    await run();
+                } catch (e) {
+                    showError(e.message);
+                }
+                await load();
+                document.dispatchEvent(new CustomEvent('friends:changed'));
+            };
+            return b;
+        }
+
+        function card(user, actions, idPrefix) {
+            const li = el('li',
+                'relative flex flex-col items-center rounded-xl border border-slate-200 p-4 text-center transition hover:shadow-md dark:border-slate-700');
+            li.id = `${idPrefix}-${user.id}`;
+
+            const link = el('a', 'group flex min-w-0 flex-col items-center gap-2');
+            link.href = `/profile/${user.id}`;
+            link.append(avatar(user, 'h-20 w-20 text-3xl'),
+                el('span', 'max-w-full truncate font-semibold text-slate-900 group-hover:underline dark:text-white', user.username));
+
+            const row = el('div', 'mt-3 flex w-full gap-2');
+            row.append(...actions);
+            li.append(link, row);
+            return li;
+        }
+
+        function friendMenu(friend) {
+            const details = el('details', 'relative');
+            const summary = el('summary',
+                'flex h-full cursor-pointer list-none items-center justify-center rounded-lg bg-slate-100 px-2.5 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600 [&::-webkit-details-marker]:hidden',
+                '⋯');
+            summary.setAttribute('aria-label', `More options for ${friend.username}`);
+            summary.title = 'More';
+            const menu = el('div',
+                'absolute right-0 top-full z-30 mt-1 w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left text-sm shadow-lg dark:border-slate-700 dark:bg-slate-800');
+            const unfriend = el('button',
+                'm-0 block w-full cursor-pointer px-4 py-2 text-left font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-slate-700',
+                'Unfriend');
+            unfriend.type = 'button';
+            unfriend.id = `unfriend-${friend.id}`;
+            unfriend.onclick = async () => {
+                details.open = false;
+                if (!confirm(`Remove ${friend.username} from your friends?`)) return;
+                showError('');
+                try {
+                    await api(`/friends/${friend.id}`, 'DELETE');
+                    showMessage(`${friend.username} was removed from your friends`);
+                } catch (e) {
+                    showError(e.message);
+                }
+                await load();
+                document.dispatchEvent(new CustomEvent('friends:changed'));
+            };
+            menu.append(unfriend);
+            details.append(summary, menu);
+            return details;
+        }
+
+        function messageButton(friend) {
+            const b = el('button', BTN.secondary, 'Message');
+            b.type = 'button';
+            b.id = `message-${friend.id}`;
+            b.dataset.openChat = friend.id;
+            b.dataset.chatName = friend.username;
+            if (friend.profilePictureUrl) b.dataset.chatAvatar = friend.profilePictureUrl;
+            return b;
+        }
+
+        function render(listId, cards, emptyKey) {
+            const list = document.getElementById(listId);
+            if (cards.length === 0) {
+                const [title, hint] = EMPTY[emptyKey];
+                const li = el('li', 'col-span-full rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-600');
+                li.append(el('p', 'font-semibold text-slate-900 dark:text-white', title),
+                    el('p', 'mt-1 text-sm text-slate-500 dark:text-slate-400', hint));
+                list.replaceChildren(li);
+            } else {
+                list.replaceChildren(...cards);
+            }
+        }
+
+        function setCount(id, n) {
+            document.getElementById(id).textContent = n ? String(n) : '';
+        }
+
+        async function load() {
             try {
-                await api(url, method);
+                const [friends, incoming, outgoing, suggestions] = await Promise.all([
+                    api('/friends'),
+                    api('/friends/requests/incoming'),
+                    api('/friends/requests/outgoing'),
+                    api('/friends/suggestions'),
+                ]);
+
+                render('friends', friends.map(f =>
+                    card(f, [messageButton(f), friendMenu(f)], 'friend')), 'friends');
+
+                render('incoming', incoming.map(r => card(r.from, [
+                    actionButton('Accept', 'primary', async () => {
+                        await api(`/friends/requests/${r.requestId}/accept`, 'POST');
+                        showMessage(`You and ${r.from.username} are now friends`);
+                    }),
+                    actionButton('Decline', 'secondary', () => api(`/friends/requests/${r.requestId}`, 'DELETE')),
+                ], 'request')), 'incoming');
+
+                render('outgoing', outgoing.map(r => card(r.to, [
+                    actionButton('Cancel request', 'secondary', () => api(`/friends/requests/${r.requestId}`, 'DELETE')),
+                ], 'sent')), 'outgoing');
+
+                setCount('friends-count', friends.length);
+                setCount('incoming-count', incoming.length);
+                setCount('outgoing-count', outgoing.length);
+
+                document.getElementById('suggestions-section').hidden = suggestions.length === 0;
+                document.getElementById('suggestions').replaceChildren(...suggestions.map(u => card(u, [
+                    actionButton('Add friend', 'primary', async () => {
+                        await api(`/friends/requests/${u.id}`, 'POST');
+                        showMessage(`Request sent to ${u.username}`);
+                    }),
+                ], 'suggestion')));
             } catch (e) {
                 showError(e.message);
             }
-            await load();
-        };
-        return b;
-    }
+        }
 
-    function userCell(user) {
-        const link = document.createElement('a');
-        link.href = `/profile/${user.id}`;
-        link.className = 'flex min-w-0 items-center gap-3 hover:underline';
+        const tabs = [...document.querySelectorAll('[role="tab"]')];
 
-        const img = document.createElement('img');
-        img.src = user.profilePictureUrl || PLACEHOLDER;
-        img.alt = '';
-        img.className = 'h-10 w-10 shrink-0 rounded-full object-cover';
+        function selectTab(name, focus = false) {
+            tabs.forEach(tab => {
+                const selected = tab.dataset.tab === name;
+                tab.setAttribute('aria-selected', String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+                document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+                if (selected && focus) tab.focus();
+            });
+            history.replaceState(null, '', name === 'friends' ? location.pathname : `#${name}`);
+        }
 
-        const name = document.createElement('span');
-        name.textContent = user.username;
-        name.className = 'truncate font-medium';
-
-        link.append(img, name);
-        return link;
-    }
-
-    function render(id, items, user, buttons = () => []) {
-        const rows = items.map(item => {
-            const li = document.createElement('li');
-            li.className = 'flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0';
-            const actions = document.createElement('div');
-            actions.className = 'flex shrink-0 gap-2';
-            actions.append(...buttons(item));
-            li.append(userCell(user(item)), actions);
-            return li;
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+            tab.addEventListener('keydown', event => {
+                const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                selectTab(tabs[(i + step + tabs.length) % tabs.length].dataset.tab, true);
+            });
         });
-        if (rows.length === 0) {
-            const li = document.createElement('li');
-            li.textContent = 'None';
-            li.className = 'text-sm text-slate-500 dark:text-slate-400';
-            rows.push(li);
-        }
-        document.getElementById(id).replaceChildren(...rows);
-        document.getElementById(`${id}-count`).textContent = items.length ? `(${items.length})` : '';
-    }
 
-    async function load() {
-        try {
-            const [friends, incoming, outgoing] = await Promise.all([
-                api('/friends'),
-                api('/friends/requests/incoming'),
-                api('/friends/requests/outgoing')
-            ]);
+        const initial = location.hash.slice(1);
+        selectTab(tabs.some(t => t.dataset.tab === initial) ? initial : 'friends');
 
-            render('friends', friends, f => f, f => [
-                button('Unfriend', `/friends/${f.id}`, 'DELETE', 'danger', `Remove ${f.username} from your friends?`)
-            ]);
-            render('incoming', incoming, r => r.from, r => [
-                button('Accept', `/friends/requests/${r.requestId}/accept`, 'POST', 'primary'),
-                button('Decline', `/friends/requests/${r.requestId}`, 'DELETE')
-            ]);
-            render('outgoing', outgoing, r => r.to, r => [
-                button('Cancel', `/friends/requests/${r.requestId}`, 'DELETE')
-            ]);
-        } catch (e) {
-            showError(e.message);
-        }
-    }
+        window.addEventListener('hashchange', () => {
+            const name = location.hash.slice(1);
+            if (tabs.some(t => t.dataset.tab === name)) selectTab(name);
+        });
 
-    const sendErrors = {
-        400: 'You cannot add yourself',
-        404: 'No user with that username',
-        409: 'You are already friends, or a request is already pending'
-    };
+        document.addEventListener('click', event => {
+            document.querySelectorAll('#friends details[open]').forEach(d => {
+                if (!d.contains(event.target)) d.open = false;
+            });
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') document.querySelectorAll('#friends details[open]').forEach(d => d.open = false);
+        });
 
-    document.getElementById('add-form').onsubmit = async event => {
-        event.preventDefault();
-        const input = document.getElementById('username');
-        const message = document.getElementById('message');
-        const username = input.value.trim();
-        showError('');
-        message.textContent = '';
-        if (!username) return;
+        const sendErrors = {
+            400: 'You cannot add yourself',
+            404: 'No user with that username',
+            409: 'You are already friends, or a request is already pending',
+        };
 
-        try {
-            await api(`/friends/requests?${new URLSearchParams({ username })}`, 'POST');
-            message.textContent = `Request sent to ${username}`;
-            input.value = '';
-            await load();
-        } catch (e) {
-            showError(sendErrors[e.status] || e.message);
-        }
-    };
+        document.getElementById('add-form').onsubmit = async event => {
+            event.preventDefault();
+            const input = document.getElementById('username');
+            const username = input.value.trim();
+            showError('');
+            showMessage('');
+            if (!username) return;
 
-    load();
+            try {
+                await api(`/friends/requests?${new URLSearchParams({ username })}`, 'POST');
+                showMessage(`Request sent to ${username}`);
+                input.value = '';
+                await load();
+                selectTab('sent');
+            } catch (e) {
+                showError(sendErrors[e.status] || e.message);
+            }
+        };
+
+        load();
+    })();
 </script>
 </body>
 </html>
