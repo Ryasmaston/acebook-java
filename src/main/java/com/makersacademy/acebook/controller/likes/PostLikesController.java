@@ -40,7 +40,7 @@ public class PostLikesController {
         String userEmail = (String) principal.getAttributes().get("email");
 
         User loggedInUser = userRepository
-                .findUserByUsername(userEmail)
+                .findUserByEmail(userEmail)
                 .orElseThrow(() -> new IllegalStateException(
                         "Operation failed - try again later"
                 ));
