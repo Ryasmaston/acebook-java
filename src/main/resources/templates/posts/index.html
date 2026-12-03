@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<html xmlns:th="http://www.thymeleaf.org">
 <head lang="en">
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -10,344 +9,140 @@
     <title>Acebook</title>
     <link rel="stylesheet" href="/main.css" />
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 px-4 py-8 dark:bg-slate-900 dark:text-slate-100">
+<body class="min-h-screen bg-slate-100 px-4 pb-16 pt-8 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
 <nav th:replace="~{fragments/navbar :: navbar('posts')}"></nav>
 
-<main class="mx-auto max-w-2xl">
-    <h1 class="mb-4 text-3xl font-bold dark:text-slate-100">Posts</h1>
-    <form action="#" th:action="@{/posts}" th:object="${post}" method="post"
-          class="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-        <p class="mb-3">
-            <label for="new-post-content" class="mb-1 block text-sm font-medium">Content:</label>
-            <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" id="new-post-content"
-                   class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100" />
-        </p>
-        <p class="flex gap-2">
-            <input id="submit-new-post" type="submit" value="Submit"
-                   class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" />
-        </p>
-    </form>
+<div class="mx-auto grid max-w-6xl items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
 
-    <ul class="space-y-6">
-        <div th:each="post: ${posts}"
-             class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-            <li th:id="'post-' + ${post.id}" th:text="${post.content}"
-                class="mb-4 text-lg break-words dark:text-slate-100"></li>
-            <!--            START - like button for posts -->
-            <div th:id="'like-section-' + ${post.id}"
-                 th:with="postLikesForPost=${postLikes.?[post.id == __${post.id}__]},
-              likerNames=${postLikesForPost.![user.username]},
-              myIdx=${likerNames.indexOf(#authentication.principal.attributes['email'])},
-              myReaction=${myIdx >= 0 ? postLikesForPost[myIdx].reaction : null}"
-                 class="mb-4 flex flex-wrap items-center gap-3">
-
-                <details class="relative">
-                    <summary th:id="'react-trigger-' + ${post.id}"
-                             th:text="${myReaction != null} ? ${myReaction.emoji} : 'Like'"
-                             th:classappend="${myReaction != null} ? 'bg-blue-100 shadow-inner translate-y-px dark:bg-blue-900' : ''"
-                             th:attr="aria-pressed=${myReaction != null}"
-                             aria-haspopup="true"
-                             class="cursor-pointer list-none rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 select-none dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">
-                        Like
-                    </summary>
-
-                    <form th:action="@{/posts/{id}/like(id=${post.id})}" method="post"
-                          th:attr="hx-post=@{/posts/{id}/like(id=${post.id})}, hx-target='#like-section-' + ${post.id}, hx-select='#like-section-' + ${post.id}"
-                          hx-swap="outerHTML"
-                          class="absolute left-0 z-10 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
-                        <button th:each="type : ${reactionTypes}"
-                                type="submit"
-                                name="reaction"
-                                th:value="${type.name()}"
-                                th:text="${type.emoji}"
-                                th:id="'react-' + ${type.name()} + '-' + ${post.id}"
-                                th:aria-label="${type.label}"
-                                th:title="${type.label}"
-                                th:classappend="${myReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400 dark:bg-blue-900' : ''"
-                                class="cursor-pointer rounded-full px-2 py-1 text-xl hover:scale-125 hover:bg-slate-100 dark:hover:bg-slate-700">
-                        </button>
-                    </form>
-                </details>
-
-                <button th:if="${!likerNames.isEmpty()}"
-                        type="button"
-                        th:id="'like-count-' + ${post.id}"
-                        th:data-dialog="'reactors-dialog-' + ${post.id}"
-                        th:text="${likerNames.size()} + (${likerNames.size()} == 1 ? ' react' : ' reacts')"
-                        onclick="document.getElementById(this.dataset.dialog).showModal()"
-                        class="cursor-pointer text-sm text-slate-600 hover:underline dark:text-slate-300">1 react</button>
-                <span th:if="${likerNames.isEmpty()}"
-                      th:id="'like-count-' + ${post.id}"
-                      class="text-sm text-slate-600 dark:text-slate-300">0 reacts</span>
-
-                <dialog th:id="'reactors-dialog-' + ${post.id}" class="dialog"
-                        th:aria-labelledby="'reactors-title-' + ${post.id}"
-                        onpointerdown="this.dataset.backdropPress = event.target === this"
-                        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
-                    <div class="sm:max-w-sm">
-                        <header>
-                            <h2 th:id="'reactors-title-' + ${post.id}">Post Reactions</h2>
-                        </header>
-                        <section class="grid gap-4">
-                            <th:block th:each="type : ${reactionTypes}">
-                                <div th:with="group=${postLikesForPost.?[reaction.name() == '__${type.name()}__']}">
-                                    <div th:if="${!group.isEmpty()}">
-                                        <p class="text-xl" th:text="${type.emoji}"></p>
-                                        <ul>
-                                            <li th:each="like : ${group}"
-                                                th:text="${like.user.username}"
-                                                class="text-sm text-slate-600 dark:text-slate-300"></li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </th:block>
-                        </section>
-                        <footer>
-                            <button type="button" class="btn" data-variant="outline"
-                                    onclick="this.closest('dialog').close()">Close</button>
-                        </footer>
-                    </div>
-                </dialog>
-
-                <th:block th:each="type : ${reactionTypes}">
-        <span th:if="${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size() > 0}"
-              th:text="${type.emoji} + ' ' + ${postLikesForPost.?[reaction.name() == '__${type.name()}__'].size()}"
-              th:id="'reaction-count-' + ${type.name()} + '-' + ${post.id}"
-              class="text-sm text-slate-600 dark:text-slate-300"></span>
-                </th:block>
-
+    <aside class="sticky top-20 hidden space-y-4 lg:block" aria-label="Your shortcuts">
+        <a th:if="${currentUser != null}" href="/profile" id="sidebar-profile-card"
+           class="group block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800">
+            <div class="h-16 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"></div>
+            <div class="-mt-8 px-4 pb-4">
+                <span class="inline-block rounded-full ring-4 ring-white dark:ring-slate-800">
+                    <th:block th:replace="~{fragments/avatar :: avatar(${currentUser}, 'h-16 w-16 text-2xl')}"></th:block>
+                </span>
+                <p class="mt-2 truncate font-semibold text-slate-900 group-hover:underline dark:text-white"
+                   th:text="${currentUser.username}">username</p>
+                <p th:if="${!#strings.isEmpty(currentUser.bio)}" th:text="${currentUser.bio}"
+                   class="mt-1 line-clamp-2 text-sm text-slate-500 dark:text-slate-400"></p>
+                <p th:if="${#strings.isEmpty(currentUser.bio)}"
+                   class="mt-1 text-sm text-slate-400 dark:text-slate-500">View your profile</p>
             </div>
-            <!--            END - like button for posts -->
+        </a>
 
-            <div id="comments" class="border-t border-slate-200 pt-4 dark:border-slate-700">
-                <ul class="space-y-3">
-                    <button
-                            th:data-collapse-target="'comments-collapse-' + ${post.id}"
-                            class="group inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200/80 hover:text-slate-900 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 dark:hover:text-white" type="button">
-                        <span>View comments</span>
-                        <svg viewBox="0 0 20 20" fill="currentColor"
-                             class="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180 dark:text-slate-300">
-                            <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
-                        </svg>
+        <nav th:if="${currentUser != null}" aria-label="Feed filter" id="feed-filter"
+             class="space-y-0.5 text-[15px] font-medium">
+            <button type="button" id="feed-filter-public" data-feed-filter="public" aria-pressed="true"
+                    class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-slate-700 hover:bg-white hover:shadow-sm aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-pressed:bg-slate-800 dark:aria-pressed:text-blue-300">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+                Public
+            </button>
+            <button type="button" id="feed-filter-friends" data-feed-filter="friends" aria-pressed="false"
+                    class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-slate-700 hover:bg-white hover:shadow-sm aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-pressed:bg-slate-800 dark:aria-pressed:text-blue-300">
+                <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>
+                Friends
+            </button>
+        </nav>
+    </aside>
+
+    <main class="mx-auto w-full max-w-[38rem] space-y-4">
+        <h1 class="sr-only">News feed</h1>
+
+        <section th:replace="~{fragments/composer :: composer('/posts')}"></section>
+
+        <section th:if="${!posts.iterator().hasNext()}" id="empty-feed"
+                 class="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-800/60">
+            <p class="text-4xl" aria-hidden="true">👋</p>
+            <p class="mt-3 font-semibold text-slate-900 dark:text-white">Your feed is quiet</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Be the first to share something with everyone.</p>
+        </section>
+
+        <section id="empty-friends-feed" hidden
+                 class="rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-800/60">
+            <p class="font-semibold text-slate-900 dark:text-white">No posts from friends yet</p>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Switch to Public to see everyone's posts, or add some friends.</p>
+        </section>
+
+        <th:block th:each="post : ${posts}">
+            <article th:replace="~{fragments/post-card :: postCard(${post})}"></article>
+        </th:block>
+    </main>
+
+    <aside class="sticky top-20 hidden space-y-4 xl:block" aria-label="People">
+        <section th:if="${currentUser != null}" id="contacts"
+                 class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h2 class="flex items-center justify-between px-2 pb-2 pt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                Contacts
+                <span th:unless="${friends.isEmpty()}" th:text="${friends.size()}"
+                      class="rounded-full bg-slate-100 px-2 text-xs dark:bg-slate-700">0</span>
+            </h2>
+            <ul th:unless="${friends.isEmpty()}" class="max-h-[40vh] space-y-0.5 overflow-y-auto">
+                <li th:each="friend : ${friends}">
+                    <a th:href="@{/profile/{id}(id=${friend.id})}"
+                       class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+                        <th:block th:replace="~{fragments/avatar :: avatar(${friend}, 'h-9 w-9 text-sm')}"></th:block>
+                        <span th:text="${friend.username}" class="truncate">friend</span>
+                    </a>
+                </li>
+            </ul>
+            <p th:if="${friends.isEmpty()}" class="px-2 pb-2 text-sm text-slate-500 dark:text-slate-400">
+                No friends yet. Add people below or search above.
+            </p>
+        </section>
+
+        <section th:unless="${#lists.isEmpty(suggestions)}" id="suggestions"
+                 class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <h2 class="px-2 pb-2 pt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">People you may know</h2>
+            <ul class="space-y-1">
+                <li th:each="person : ${suggestions}" class="flex items-center gap-3 rounded-lg px-2 py-1.5">
+                    <a th:href="@{/profile/{id}(id=${person.id})}" class="flex min-w-0 flex-1 items-center gap-3 text-sm font-medium text-slate-700 hover:underline dark:text-slate-200">
+                        <th:block th:replace="~{fragments/avatar :: avatar(${person}, 'h-9 w-9 text-sm')}"></th:block>
+                        <span th:text="${person.username}" class="truncate">person</span>
+                    </a>
+                    <button type="button" th:id="'add-friend-' + ${person.id}" th:data-add-friend="${person.id}"
+                            class="shrink-0 cursor-pointer rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:cursor-default disabled:bg-slate-100 disabled:text-slate-500 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900 dark:disabled:bg-slate-700 dark:disabled:text-slate-400">
+                        Add friend
                     </button>
-                    <div th:data-collapse="'comments-collapse-' + ${post.id}" class="block h-0 w-full basis-full !overflow-hidden transition-all duration-300 ease-in-out">
-                        <div th:id="'comments-list-' + ${post.id}" class="space-y-3 border-t border-slate-200 pt-4 pb-8 dark:border-slate-700">
+                </li>
+            </ul>
+        </section>
+    </aside>
+</div>
 
-                            <div th:each="comment: ${comments}" th:if="${comment.post != null and post.id == comment.post.id}"
-                                 class="relative mb-7 ml-4 flex items-center justify-between gap-3 rounded-lg bg-slate-100 px-3 pt-2 pb-3 dark:bg-slate-700">
-                                <li th:text="${comment.content}" class="min-w-0 text-sm break-words dark:text-slate-100"></li>
-
-                                <!--            START - like button for comments -->
-                                <div th:id="'comment-like-section-' + ${comment.id}"
-                                     th:with="commentLikesForComment=${commentLikes.?[comment.id == __${comment.id}__]},
-                                          commentLikerNames=${commentLikesForComment.![user.username]},
-                                          myCommentIdx=${commentLikerNames.indexOf(#authentication.principal.attributes['email'])},
-                                          myCommentReaction=${myCommentIdx >= 0 ? commentLikesForComment[myCommentIdx].reaction : null}"
-                                     class="absolute left-3 top-full z-10 flex -translate-y-1/4 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2 py-1 text-[0.9em] shadow-sm dark:border-slate-600 dark:bg-slate-800">
-
-                                    <details class="relative flex items-center">
-                                        <summary th:id="'comment-react-trigger-' + ${comment.id}"
-                                                 th:text="${myCommentReaction != null} ? ${myCommentReaction.emoji} : 'Like'"
-                                                 th:classappend="${myCommentReaction != null} ? 'bg-blue-100 shadow-inner dark:bg-blue-900' : ''"
-                                                 th:attr="aria-pressed=${myCommentReaction != null}"
-                                                 aria-haspopup="true"
-                                                 class="block cursor-pointer list-none rounded-md border border-blue-600 px-2 py-[3px] text-xs leading-none font-medium text-blue-600 hover:bg-blue-50 select-none dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">
-                                            Like
-                                        </summary>
-
-                                        <form th:action="@{/comments/{id}/like(id=${comment.id})}" method="post"
-                                              th:attr="hx-post=@{/comments/{id}/like(id=${comment.id})}, hx-target='#comment-like-section-' + ${comment.id}, hx-select='#comment-like-section-' + ${comment.id}"
-                                              hx-swap="outerHTML"
-                                              class="absolute left-0 top-full z-20 mt-1 flex gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-600 dark:bg-slate-800">
-                                            <button th:each="type : ${reactionTypes}"
-                                                    type="submit"
-                                                    name="reaction"
-                                                    th:value="${type.name()}"
-                                                    th:text="${type.emoji}"
-                                                    th:id="'comment-react-' + ${type.name()} + '-' + ${comment.id}"
-                                                    th:aria-label="${type.label}"
-                                                    th:title="${type.label}"
-                                                    th:classappend="${myCommentReaction == type} ? 'bg-blue-100 ring-2 ring-blue-400 dark:bg-blue-900' : ''"
-                                                    class="cursor-pointer rounded-full px-1.5 py-0.5 text-base hover:scale-125 hover:bg-slate-100 dark:hover:bg-slate-700">
-                                            </button>
-                                        </form>
-                                    </details>
-
-                                    <button th:if="${!commentLikerNames.isEmpty()}"
-                                            type="button"
-                                            th:id="'comment-like-count-' + ${comment.id}"
-                                            th:data-dialog="'comment-reactors-dialog-' + ${comment.id}"
-                                            th:text="${commentLikerNames.size()} + (${commentLikerNames.size()} == 1 ? ' react' : ' reacts')"
-                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs text-slate-600 hover:underline dark:text-slate-300">1 react</button>
-                                    <span th:if="${commentLikerNames.isEmpty()}"
-                                          th:id="'comment-like-count-' + ${comment.id}"
-                                          class="text-xs text-slate-600 dark:text-slate-300">0 reacts</span>
-
-                                    <th:block th:each="type : ${reactionTypes}">
-                                        <span th:if="${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size() > 0}"
-                                              th:text="${type.emoji} + ' ' + ${commentLikesForComment.?[reaction.name() == '__${type.name()}__'].size()}"
-                                              th:id="'comment-reaction-count-' + ${type.name()} + '-' + ${comment.id}"
-                                              class="text-xs text-slate-600 dark:text-slate-300"></span>
-                                    </th:block>
-
-                                    <dialog th:id="'comment-reactors-dialog-' + ${comment.id}" class="dialog"
-                                            th:aria-labelledby="'comment-reactors-title-' + ${comment.id}"
-                                            onpointerdown="this.dataset.backdropPress = event.target === this"
-                                            onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
-                                        <div class="sm:max-w-sm">
-                                            <header>
-                                                <h2 th:id="'comment-reactors-title-' + ${comment.id}">Comment Reactions</h2>
-                                            </header>
-                                            <section class="grid gap-4">
-                                                <th:block th:each="type : ${reactionTypes}">
-                                                    <div th:with="group=${commentLikesForComment.?[reaction.name() == '__${type.name()}__']}">
-                                                        <div th:if="${!group.isEmpty()}">
-                                                            <p class="text-xl" th:text="${type.emoji}"></p>
-                                                            <ul>
-                                                                <li th:each="like : ${group}"
-                                                                    th:text="${like.user.username}"
-                                                                    class="text-sm text-slate-600 dark:text-slate-300"></li>
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </th:block>
-                                            </section>
-                                            <footer>
-                                                <button type="button" class="btn" data-variant="outline"
-                                                        onclick="this.closest('dialog').close()">Close</button>
-                                            </footer>
-                                        </div>
-                                    </dialog>
-                                </div>
-                                <!--            END - like button for comments -->
-
-                                <div th:id="'comment-buttons-' + ${comment.id}" th:if="${comment.user.username == #authentication.principal.attributes['email']}">
-                                    <button type="button" th:id="'edit-comment-' + ${comment.id}"
-                                            th:data-dialog="'edit-comment-dialog-' + ${comment.id}"
-                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">Edit</button>
-                                    <dialog th:id="'edit-comment-dialog-' + ${comment.id}" class="dialog"
-                                            th:aria-labelledby="'edit-comment-title-' + ${comment.id}"
-                                            onpointerdown="this.dataset.backdropPress = event.target === this"
-                                            onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
-                                            onclose="this.querySelector('form').reset()">
-                                        <div class="sm:max-w-sm">
-                                            <header>
-                                                <h2 th:id="'edit-comment-title-' + ${comment.id}">Edit comment</h2>
-                                            </header>
-                                            <section>
-                                                <form th:id="'edit-comment-form-' + ${comment.id}"
-                                                      th:action="@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}"
-                                                      th:attr="hx-post=@{/comment/{postId}/{commentId}(postId=${post.id}, commentId=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
-                                                      hx-swap="outerHTML"
-                                                      method="post" class="grid gap-3">
-                                                    <label class="label" th:for="'edit-comment-content-' + ${comment.id}">Content</label>
-                                                    <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
-                                                           class="input" type="text" name="content" autofocus
-                                                           th:id="'edit-comment-content-' + ${comment.id}"
-                                                           th:value="${comment.content}" />
-                                                </form>
-                                            </section>
-                                            <footer>
-                                                <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
-                                                <button type="submit" class="btn" th:id="'save-comment-' + ${comment.id}"
-                                                        th:attr="form='edit-comment-form-' + ${comment.id}">Save changes</button>
-                                            </footer>
-                                            <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
-                                        </div>
-                                    </dialog>
-                                    <button type="button" th:id="'delete-comment-' + ${comment.id}"
-                                            th:data-dialog="'delete-comment-dialog-' + ${comment.id}"
-                                            onclick="document.getElementById(this.dataset.dialog).showModal()"
-                                            class="cursor-pointer text-xs font-medium text-red-600 hover:underline dark:text-red-400">Delete</button>
-                                    <dialog th:id="'delete-comment-dialog-' + ${comment.id}" class="alert-dialog"
-                                            th:aria-labelledby="'delete-comment-title-' + ${comment.id}"
-                                            th:aria-describedby="'delete-comment-description-' + ${comment.id}">
-                                        <div>
-                                            <header>
-                                                <h2 th:id="'delete-comment-title-' + ${comment.id}">Delete this comment?</h2>
-                                                <p th:id="'delete-comment-description-' + ${comment.id}">This action cannot be undone.</p>
-                                            </header>
-                                            <footer>
-                                                <button type="button" class="btn" data-variant="outline" autofocus
-                                                        onclick="this.closest('dialog').close()">Cancel</button>
-                                                <form th:action="@{/comment/{id}/delete(id=${comment.id})}"
-                                                      th:attr="hx-post=@{/comment/{id}/delete(id=${comment.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
-                                                      hx-swap="outerHTML"
-                                                      method="post" class="contents">
-                                                    <button type="submit" class="btn" data-variant="destructive"
-                                                            th:id="'confirm-delete-comment-' + ${comment.id}">Delete</button>
-                                                </form>
-                                            </footer>
-                                        </div>
-                                    </dialog>
-                                </div>
-                            </div>
-
-                            <form th:object="${comment}"
-                                  th:id="'comment-form-' + ${post.id}"
-                                  th:action="@{/comments/{id}(id=${post.id})}"
-                                  th:attr="hx-post=@{/comments/{id}(id=${post.id})}, hx-target='#comments-list-' + ${post.id}, hx-select='#comments-list-' + ${post.id}"
-                                  hx-swap="outerHTML"
-                                  method="post"
-                                  class="ml-4 flex flex-wrap items-center gap-2">
-                                <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="${comment.content}" th:id="new-comment-content" placeholder="Comment..."
-                                       class="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-1.5 text-sm focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400" />
-                                <p class="flex gap-1">
-                                    <input th:id="'comment-submit-' + ${post.id}" type="submit" value="Submit"
-                                           class="cursor-pointer rounded-md bg-slate-700 px-3 py-1.5 text-sm text-white hover:bg-slate-800 dark:bg-slate-600 dark:hover:bg-slate-500" />
-                                    <input type="reset" value="Reset"
-                                           class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700" />
-                                </p>
-                            </form>
-
-                        </div>
-                    </div>
-                </ul>
-            </div>
-
-            <div id="post-buttons" th:if="${post.user != null and post.user.email == #authentication.principal.attributes['email']}"
-                 style="display: inline-flex"
-                 class="mt-4 gap-2">
-                <a th:id="'edit-' + ${post.id}" th:href="@{'/edit/' + ${post.id}}" th:object="${post}" role="button">
-                    <button class="cursor-pointer rounded-md border border-blue-600 px-3 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-700">Edit</button>
-                </a>
-                <button type="button" th:id="'delete-post-' + ${post.id}"
-                        th:data-dialog="'delete-post-dialog-' + ${post.id}"
-                        onclick="document.getElementById(this.dataset.dialog).showModal()"
-                        class="cursor-pointer rounded-md border border-red-600 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-400 dark:text-red-400 dark:hover:bg-slate-700">Delete</button>
-                <dialog th:id="'delete-post-dialog-' + ${post.id}" class="alert-dialog"
-                        th:aria-labelledby="'delete-post-title-' + ${post.id}"
-                        th:aria-describedby="'delete-post-description-' + ${post.id}">
-                    <div>
-                        <header>
-                            <h2 th:id="'delete-post-title-' + ${post.id}">Delete this post?</h2>
-                            <p th:id="'delete-post-description-' + ${post.id}">This action cannot be undone.</p>
-                        </header>
-                        <footer>
-                            <button type="button" class="btn" data-variant="outline" autofocus
-                                    onclick="this.closest('dialog').close()">Cancel</button>
-                            <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post" class="contents">
-                                <button type="submit" class="btn" data-variant="destructive"
-                                        th:id="'confirm-delete-post-' + ${post.id}">Delete</button>
-                            </form>
-                        </footer>
-                    </div>
-                </dialog>
-            </div>
-        </div>
-    </ul>
-</main>
+<script src="/feed.js"></script>
 <script>
-    document.addEventListener('htmx:afterSettle', () => {
-        document.querySelectorAll('[data-collapse]').forEach(wrapper => {
-            if (wrapper.offsetHeight === 0) return;
-            wrapper.style.height = 'auto';
-            wrapper.style.height = wrapper.scrollHeight + 'px';
+    (() => {
+        document.addEventListener('click', async (event) => {
+            const add = event.target.closest('[data-add-friend]');
+            if (!add || add.disabled) return;
+            add.disabled = true;
+            add.textContent = 'Sending…';
+            try {
+                const res = await fetch(`/friends/requests/${add.dataset.addFriend}`, { method: 'POST' });
+                add.textContent = res.ok ? 'Requested' : (res.status === 409 ? 'Pending' : 'Try again');
+                if (!res.ok && res.status !== 409) add.disabled = false;
+            } catch {
+                add.textContent = 'Try again';
+                add.disabled = false;
+            }
         });
-    });
+
+        document.querySelectorAll('[data-feed-filter]').forEach(button => {
+            button.addEventListener('click', () => {
+                const friendsOnly = button.dataset.feedFilter === 'friends';
+                document.querySelectorAll('[data-feed-filter]')
+                    .forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+                let visible = 0;
+                document.querySelectorAll('article[data-friends-feed]').forEach(post => {
+                    post.hidden = friendsOnly && post.dataset.friendsFeed !== 'true';
+                    if (!post.hidden) visible++;
+                });
+                const empty = document.getElementById('empty-friends-feed');
+                if (empty) empty.hidden = !(friendsOnly && visible === 0 && !document.getElementById('empty-feed'));
+            });
+        });
+    })();
 </script>
-<script src="https://unpkg.com/@material-tailwind/html@2.3.2/scripts/collapse.js"></script>
 </body>
 </html>
