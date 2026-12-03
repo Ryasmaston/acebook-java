@@ -48,18 +48,15 @@ public class ThemeToggleTest {
         driver.quit();
     }
 
-    // Get the toggle
     private By toggle() {
         return By.id("theme-toggle");
     }
 
-    // Check is dark
     private boolean isDark() {
         String classes = driver.findElement(By.tagName("html")).getDomAttribute("class");
         return classes != null && classes.contains("dark");
     }
 
-    // Always start in light mode
     private void signUpInLightMode() {
         authHelper.signUpTestUser(testUserEmail, "TestPA@ssword");
         ((JavascriptExecutor) driver).executeScript(
