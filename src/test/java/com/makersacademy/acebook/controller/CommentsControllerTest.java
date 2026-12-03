@@ -55,7 +55,7 @@ public class CommentsControllerTest {
         Post post = createPost(12L, user);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findPostById(12L)).thenReturn(post);
 
         String requestUri = "/comments/" + post.getId().toString();
@@ -74,7 +74,7 @@ public class CommentsControllerTest {
     @Test
     public void testCreateCommentRendersErrorWhenUserNotFound() throws Exception {
         loginAs("unknown@email.com");
-        when(userRepository.findUserByUsername("unknown@email.com")).thenReturn(Optional.empty());
+        when(userRepository.findUserByEmail("unknown@email.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/comments/12")
                         .param("content", "Test comment"))
@@ -92,7 +92,7 @@ public class CommentsControllerTest {
         Comment existingComment = createComment(5L, "Old content", owner, post);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(owner));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(owner));
         when(postRepository.findPostById(12L)).thenReturn(post);
         when(commentsRepository.findCommentById(5L)).thenReturn(existingComment);
 
@@ -132,7 +132,7 @@ public class CommentsControllerTest {
         Comment existingComment = createComment(5L, "Owner comment", owner, post);
 
         loginAs("attacker@email.com");
-        when(userRepository.findUserByUsername("attacker@email.com")).thenReturn(Optional.of(attacker));
+        when(userRepository.findUserByEmail("attacker@email.com")).thenReturn(Optional.of(attacker));
         when(commentsRepository.findCommentById(5L)).thenReturn(existingComment);
 
         mockMvc.perform(post("/comment/12/5")
@@ -148,7 +148,7 @@ public class CommentsControllerTest {
     @Test
     public void testUpdateCommentRendersErrorWhenUserNotFound() throws Exception {
         loginAs("unknown@email.com");
-        when(userRepository.findUserByUsername("unknown@email.com")).thenReturn(Optional.empty());
+        when(userRepository.findUserByEmail("unknown@email.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/comment/12/5")
                         .param("content", "Updated comment"))
@@ -162,7 +162,7 @@ public class CommentsControllerTest {
     @Test
     public void testDeleteCommentRendersErrorWhenUserNotFound() throws Exception {
         loginAs("unknown@email.com");
-        when(userRepository.findUserByUsername("unknown@email.com")).thenReturn(Optional.empty());
+        when(userRepository.findUserByEmail("unknown@email.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/comment/5/delete"))
                 .andExpect(status().isOk())
@@ -179,7 +179,7 @@ public class CommentsControllerTest {
         Comment comment = createComment(5L, "My comment", owner, post);
 
         loginAs("owner@email.com");
-        when(userRepository.findUserByUsername("owner@email.com")).thenReturn(Optional.of(owner));
+        when(userRepository.findUserByEmail("owner@email.com")).thenReturn(Optional.of(owner));
         when(commentsRepository.findCommentById(5L)).thenReturn(comment);
 
         mockMvc.perform(post("/comment/5/delete"))
@@ -197,7 +197,7 @@ public class CommentsControllerTest {
         Comment comment = createComment(5L, "Owner comment", owner, post);
 
         loginAs("attacker@email.com");
-        when(userRepository.findUserByUsername("attacker@email.com")).thenReturn(Optional.of(attacker));
+        when(userRepository.findUserByEmail("attacker@email.com")).thenReturn(Optional.of(attacker));
         when(commentsRepository.findCommentById(5L)).thenReturn(comment);
 
         mockMvc.perform(post("/comment/5/delete"))
