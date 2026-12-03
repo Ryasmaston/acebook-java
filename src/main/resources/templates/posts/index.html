@@ -18,9 +18,9 @@
     <form action="#" th:action="@{/posts}" th:object="${post}" method="post"
           class="mb-8 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <p class="mb-3">
-            <label for="new-post-content" class="mb-1 block text-sm font-medium">Content:</label>
             <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character" type="text" th:field="*{content}" id="new-post-content"
-                   class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100" />
+                   placeholder="Write a post..." aria-label="Write a post"
+                   class="w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-2 focus:outline-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-400" />
         </p>
         <p class="flex gap-2">
             <input id="submit-new-post" type="submit" value="Submit"
@@ -28,7 +28,7 @@
         </p>
     </form>
 
-    <div th:replace="fragments/posts :: posts (${posts}, ${comments}, false)"></div>
+    <div th:replace="~{fragments/posts :: posts (${posts}, ${comments}, false)}"></div>
 </main>
 <script>
     document.addEventListener('htmx:afterSettle', () => {
