@@ -72,7 +72,6 @@ public class CommentLikesController {
             commentLikeRepository.save(new CommentLike(loggedInUser, targetComment, reaction));
         }
 
-        // 1. If triggered by HTMX, return ONLY the updated commentLikeSection fragment
         if (hxRequest != null) {
             model.addAttribute("comment", targetComment);
             model.addAttribute("commentLikes", commentLikeRepository.findAll());
@@ -80,7 +79,6 @@ public class CommentLikesController {
             return "fragments/post-card :: commentLikeSection";
         }
 
-        // 2. Fallback for non-JS standard form submission
         if (referer != null) {
             String path = java.net.URI.create(referer).getPath();
             if (path != null && path.startsWith("/") && !path.startsWith("//")) {
