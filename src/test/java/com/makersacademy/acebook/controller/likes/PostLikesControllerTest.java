@@ -56,7 +56,7 @@ public class PostLikesControllerTest {
         post.setId(10L);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
         when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.empty());
 
@@ -83,7 +83,7 @@ public class PostLikesControllerTest {
         PostLike existingLike = new PostLike(user, post, reaction);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
         when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.of(existingLike));
 
@@ -102,7 +102,7 @@ public class PostLikesControllerTest {
         user.setId(1L);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(99L)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/posts/99/like")
@@ -118,7 +118,7 @@ public class PostLikesControllerTest {
     @Test
     public void testToggleLikeErrorsWhenUserNotFound() throws Exception {
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.empty());
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/posts/10/like")
                         .param("reaction", "LIKE"))
@@ -139,7 +139,7 @@ public class PostLikesControllerTest {
         PostLike existingLike = new PostLike(user, post, ReactionType.LIKE);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(postRepository.findById(10L)).thenReturn(Optional.of(post));
         when(postLikeRepository.findByUserAndPost(user, post)).thenReturn(Optional.of(existingLike));
 

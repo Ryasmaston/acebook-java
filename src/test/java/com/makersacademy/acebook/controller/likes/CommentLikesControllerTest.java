@@ -57,7 +57,7 @@ public class CommentLikesControllerTest {
         comment.setId(10L);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(commentRepository.findById(10L)).thenReturn(Optional.of(comment));
         when(commentLikeRepository.findByUserAndComment(user, comment)).thenReturn(Optional.empty());
 
@@ -83,7 +83,7 @@ public class CommentLikesControllerTest {
         CommentLike existingLike = new CommentLike(user, comment, ReactionType.LIKE);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(commentRepository.findById(10L)).thenReturn(Optional.of(comment));
         when(commentLikeRepository.findByUserAndComment(user, comment)).thenReturn(Optional.of(existingLike));
 
@@ -105,7 +105,7 @@ public class CommentLikesControllerTest {
         CommentLike existingLike = new CommentLike(user, comment, ReactionType.LIKE);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(commentRepository.findById(10L)).thenReturn(Optional.of(comment));
         when(commentLikeRepository.findByUserAndComment(user, comment)).thenReturn(Optional.of(existingLike));
 
@@ -125,7 +125,7 @@ public class CommentLikesControllerTest {
         user.setId(1L);
 
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.of(user));
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.of(user));
         when(commentRepository.findById(99L)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/comments/99/like")
@@ -141,7 +141,7 @@ public class CommentLikesControllerTest {
     @Test
     public void testReactErrorsWhenUserNotFound() throws Exception {
         loginAs("test@email.com");
-        when(userRepository.findUserByUsername("test@email.com")).thenReturn(Optional.empty());
+        when(userRepository.findUserByEmail("test@email.com")).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/comments/10/like")
                         .param("reaction", "LIKE"))
