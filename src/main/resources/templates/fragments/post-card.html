@@ -28,11 +28,13 @@
                     <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
                 </summary>
                 <div class="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-sm shadow-lg dark:border-slate-700 dark:bg-slate-800">
-                    <a th:id="'edit-' + ${post.id}" th:href="${returnTo != null} ? @{/edit/{id}(id=${post.id},returnTo=${returnTo})} : @{/edit/{id}(id=${post.id})}"
-                       class="flex items-center gap-3 px-4 py-2 font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
+                    <button type="button" th:id="'edit-' + ${post.id}"
+                            th:data-dialog="'edit-post-dialog-' + ${post.id}"
+                            onclick="this.closest('details').open = false; document.getElementById(this.dataset.dialog).showModal()"
+                            class="flex w-full cursor-pointer items-center gap-3 px-4 py-2 text-left font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-700">
                         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                         Edit post
-                    </a>
+                    </button>
                     <button type="button" th:id="'delete-post-' + ${post.id}"
                             th:data-dialog="'delete-post-dialog-' + ${post.id}"
                             onclick="this.closest('details').open = false; document.getElementById(this.dataset.dialog).showModal()"
@@ -48,7 +50,7 @@
            th:classappend="${#strings.length(post.content) le 80} ? 'text-2xl leading-snug' : 'text-[15px] leading-relaxed'"
            class="whitespace-pre-line break-words px-4 pb-1 pt-3 text-slate-900 dark:text-slate-100"></p>
 
-        <div th:id="'like-section-' + ${post.id}"
+        <div th:fragment="postLikeSection" th:id="'like-section-' + ${post.id}"
              th:with="postLikesForPost=${postLikes.?[post.id == __${post.id}__]},
                       likerNames=${postLikesForPost.![user.username]},
                       myIdx=${postLikesForPost.![user.email].indexOf(#authentication.principal.attributes['email'])},
@@ -78,8 +80,8 @@
                 <button type="button"
                         th:data-comments-toggle="'comments-collapse-' + ${post.id}"
                         th:data-comment-count="${post.id}"
-                        th:hidden="${postComments.isEmpty()}"
-                        th:text="${postComments.size()} + (${postComments.size()} == 1 ? ' comment' : ' comments')"
+                        th:hidden="${postComments == null or postComments.isEmpty()}"
+                        th:text="${postComments == null} ? '' : ${postComments.size()} + (${postComments.size()} == 1 ? ' comment' : ' comments')"
                         class="shrink-0 cursor-pointer hover:underline">0 comments</button>
             </div>
 
@@ -181,7 +183,7 @@
                         </div>
 
                         <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 text-xs">
-                            <div th:id="'comment-like-section-' + ${comment.id}"
+                            <div th:fragment="commentLikeSection" th:id="'comment-like-section-' + ${comment.id}"
                                  th:with="commentLikesForComment=${commentLikes.?[comment.id == __${comment.id}__]},
                                           commentLikerNames=${commentLikesForComment.![user.username]},
                                           myCommentIdx=${commentLikesForComment.![user.email].indexOf(#authentication.principal.attributes['email'])},
@@ -356,6 +358,35 @@
                 </form>
             </div>
         </div>
+
+        <dialog th:if="${isMine}" th:id="'edit-post-dialog-' + ${post.id}" class="dialog"
+                th:aria-labelledby="'edit-post-title-' + ${post.id}"
+                onpointerdown="this.dataset.backdropPress = event.target === this"
+                onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
+                onclose="this.querySelector('form').reset()">
+            <div class="sm:max-w-sm">
+                <header>
+                    <h2 th:id="'edit-post-title-' + ${post.id}">Edit post</h2>
+                </header>
+                <section>
+                    <form th:id="'edit-post-form-' + ${post.id}"
+                          th:action="@{/edit/{id}(id=${post.id})}"
+                          method="post" class="grid gap-3">
+                        <input th:if="${returnTo != null}" type="hidden" name="returnTo" th:value="${returnTo}"/>
+                        <input required pattern="\S(.*\S)?" title="At least 1 non-whitespace character"
+                               class="input" type="text" name="content" placeholder="Write a post..."
+                               aria-label="Post content" autofocus
+                               th:id="'edit-post-content-' + ${post.id}"
+                               th:value="${post.content}" />
+                    </form>
+                </section>
+                <footer>
+                    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit" class="btn" th:id="'save-post-' + ${post.id}"
+                            th:attr="form='edit-post-form-' + ${post.id}">Save changes</button>
+                </footer>
+            </div>
+        </dialog>
 
         <dialog th:if="${isMine}" th:id="'delete-post-dialog-' + ${post.id}" class="alert-dialog"
                 th:aria-labelledby="'delete-post-title-' + ${post.id}"

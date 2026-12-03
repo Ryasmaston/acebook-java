@@ -117,9 +117,12 @@ public class PostTest {
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("post-" + newPostId)));
         wait.until(ExpectedConditions.elementToBeClickable(By.id("post-options-" + newPostId))).click();
         wait.until(ExpectedConditions.elementToBeClickable(By.id("edit-" + newPostId))).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("new-post-content")));
-        driver.findElement(By.id("new-post-content")).sendKeys(", now edited");
-        driver.findElement(By.id("submit-new-post")).click();
+        By editInput = By.id("edit-post-content-" + newPostId);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(editInput));
+        driver.findElement(editInput).clear();
+        driver.findElement(editInput).sendKeys("This is a new test post, now edited");
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("save-post-" + newPostId))).click();
+
         wait.until(ExpectedConditions.textToBe(By.id("post-" + newPostId),
                 "This is a new test post, now edited"));
         assertEquals("This is a new test post, now edited",
